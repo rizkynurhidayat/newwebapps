@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\DefectCategory;
+use App\Models\DefectType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,9 +14,41 @@ class UpdateDefectTypeRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('defect_category_id')) {
+            $defect = $this->route('defect') ?? $this->route('defect_type');
+            $existingId = $defect instanceof DefectType ? $defect->defect_category_id : null;
+
+            if ($existingId) {
+                $this->merge(['defect_category_id' => $existingId]);
+            } else {
+                $defaultCategory = DefectCategory::firstOrCreate(
+                    ['code' => 'GEN'],
+                    [
+                        'name' => 'Kategori Standar Mutu',
+                        'description' => 'Kategori mutu umum / standar produksi',
+                    ]
+                );
+
+                $this->merge(['defect_category_id' => $defaultCategory->id]);
+            }
+        }
+
+        if (! $this->filled('default_5m_category')) {
+            $defect = $this->route('defect') ?? $this->route('defect_type');
+            $existing5m = $defect instanceof DefectType ? $defect->default_5m_category?->value : null;
+
+            $this->merge([
+                'default_5m_category' => $existing5m ?? 'machine',
+            ]);
+        }
+    }
+
     public function rules(): array
     {
-        $defectTypeId = $this->route('defect_type')?->id ?? $this->route('defect_type');
+        $defect = $this->route('defect') ?? $this->route('defect_type');
+        $defectTypeId = $defect instanceof DefectType ? $defect->id : ($defect?->id ?? $defect);
 
         return [
             'defect_category_id' => ['required', 'exists:defect_categories,id'],

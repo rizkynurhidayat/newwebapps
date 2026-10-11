@@ -9,6 +9,7 @@ use App\Models\InspectionDefect;
 use App\Models\ProductionBatch;
 use App\Models\QualityInspection;
 use App\Services\SixSigmaCalculatorService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -18,8 +19,12 @@ class ManufacturingDashboardController extends Controller
         public SixSigmaCalculatorService $sixSigmaCalculator
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
+        if ($request->user() && $request->user()->isQc()) {
+            return redirect()->route('admin.inspections.create');
+        }
+
         // 1. Core KPIs
         $inspections = QualityInspection::with(['productionBatch.product', 'productionBatch.productionLine'])
             ->latest('inspection_time')

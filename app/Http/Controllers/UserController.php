@@ -37,8 +37,7 @@ class UserController extends Controller
         $summary = [
             'total' => $allUsers->count(),
             'admins' => $allUsers->where('role', UserRole::Admin)->count(),
-            'staff_qc' => $allUsers->where('role', UserRole::Staff)->count(),
-            'supervisors' => $allUsers->where('role', UserRole::Employee)->count(),
+            'staff_qc' => $allUsers->filter(fn ($u) => $u->isQc())->count(),
         ];
 
         return view('admin.users.index', compact('users', 'summary'));
@@ -46,7 +45,7 @@ class UserController extends Controller
 
     public function create(): View
     {
-        $roles = UserRole::cases();
+        $roles = UserRole::activeRoles();
 
         return view('admin.users.create', compact('roles'));
     }
@@ -65,7 +64,7 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
-        $roles = UserRole::cases();
+        $roles = UserRole::activeRoles();
 
         return view('admin.users.edit', compact('user', 'roles'));
     }

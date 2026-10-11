@@ -104,6 +104,14 @@ Dokumen ini mencatat seluruh kemajuan pengerjaan proyek secara berkala, rinci, d
 - [x] **Step 14.6**: Antarmuka Blade `resources/views/admin/inspections/show.blade.php`, `index.blade.php`, dan `batches/show.blade.php`: menyajikan label periode ramah pengguna (*user-friendly period badge*).
 - [x] **Step 14.7**: Pembuatan Automated Test `tests/Feature/QualityInspectionPeriodTest.php`: 4 uji fitur periode lulus 100%. Seluruh test suite (37 tests, 168 assertions) lulus 100%.
 
+### [Fase 15] Identitas Resmi PT. Trimitra Marganda Unggul & Logo TMU — ✅ Selesai
+- [x] **Step 15.1**: Integrasi aset logo `public/images/logo TMU.png` sebagai logo utama dan favicon tab peramban.
+- [x] **Step 15.2**: Pembaruan tata letak aplikasi (`resources/views/layouts/admin.blade.php`): Sidebar brand dengan wadah kontras putih, Topbar breadcrumb `PT. Trimitra Marganda Unggul`, serta meta title.
+- [x] **Step 15.3**: Pembaruan halaman masuk (`resources/views/auth/login.blade.php`): Logo TMU berlatar kontras, nama resmi perusahaan, dan catatan hak cipta footer.
+- [x] **Step 15.4**: Pembaruan sertifikat inspeksi mutu QC (`resources/views/admin/inspections/show.blade.php`), tag stiker barcode aset (`resources/views/admin/items/barcode.blade.php`), dan halaman 403.
+- [x] **Step 15.5**: Penyelarasan konfigurasi lingkungan: `.env`, `.env.example`, dan `config/app.php` dengan `APP_NAME="PT. Trimitra Marganda Unggul"`.
+- [x] **Step 15.6**: Verifikasi pengujian Pest (41 tests, 198 assertions lulus 100%) dan formatting Laravel Pint.
+
 ---
 
 ## 📌 Log Riwayat Aktivitas & Perubahan
@@ -123,3 +131,4 @@ Dokumen ini mencatat seluruh kemajuan pengerjaan proyek secara berkala, rinci, d
 | 2026-09-27 16:30 | Fase 13 / Verifikasi | Pembuatan `RolePermissionTest.php`, eksekusi seluruh test suite, formatting Pint, Vite build, dan update `PANDUAN_PENGGUNAAN.md`. | 33 Pest feature tests lulus 100% (142 assertions). Aset terkompilasi tanpa error. |
 | 2026-09-27 16:41 | Fase 13 / UI Contrast Polish | Peningkatan kontras warna lencana (badge) dan penggelapan warna teks (`text-*-950`) pada kolom Status, Keparahan, dan Kategori 5M+1E di seluruh tabel. | Teks badge jauh lebih kontras, tajam, dan mudah dibaca (WCAG AAA). 33 tests lulus 100%. |
 | 2026-10-04 23:45 | Fase 14 / QC Inspection Period | Implementasi input Waktu Pemeriksaan berbasis Dropdown Bulan dan Pilihan Minggu (1-4), migrasi tabel `quality_inspections`, accessor period, view updates, and Pest feature tests. | 37 Pest feature tests lulus 100% (168 assertions). Pint passed. |
+| 2026-10-11 21:09 | Fase 15 / Branding PT & Logo | Integrasi logo TMU (`logo TMU.png`) dan standardisasi nama perusahaan "PT. Trimitra Marganda Unggul" pada layout admin, login, topbar, barcode, sertifikat QC, serta .env & app.php. | 41 Pest feature tests lulus 100% (198 assertions). Pint passed. |

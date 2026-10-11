@@ -344,4 +344,4 @@ php artisan serve
 ```
 
 ---
-*Dokumen ini disusun untuk Sistem Pemantauan Produksi & Pengendalian Cacat Produk Six Sigma DMAIC PT Manufaktur Bracket Seat Leg Mobil.*
+*Dokumen ini disusun untuk Sistem Pemantauan Produksi & Pengendalian Cacat Produk Six Sigma DMAIC PT. Trimitra Marganda Unggul (Bracket Seat Leg Mobil).*

@@ -22,6 +22,8 @@
                     @error('code') <span class="text-[11px] text-rose-500">{{ $message }}</span> @enderror
                 </div>
 
+                {{-- Input Kategori Mutu dinonaktifkan (di-comment) sesuai penyederhanaan sistem --}}
+                {{--
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Mutu <span class="text-rose-500">*</span></label>
                     <select name="defect_category_id" class="w-full text-xs rounded-lg border-slate-200 focus:border-emerald-500 focus:ring-emerald-500" required>
@@ -32,6 +34,7 @@
                     </select>
                     @error('defect_category_id') <span class="text-[11px] text-rose-500">{{ $message }}</span> @enderror
                 </div>
+                --}}
             </div>
 
             <div>
@@ -52,6 +55,8 @@
                     @error('severity') <span class="text-[11px] text-rose-500">{{ $message }}</span> @enderror
                 </div>
 
+                {{-- Input Kategori Standar 5M+1E dinonaktifkan (di-comment) sesuai simplifikasi sistem --}}
+                {{--
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Standar 5M+1E <span class="text-rose-500">*</span></label>
                     <select name="default_5m_category" class="w-full text-xs rounded-lg border-slate-200 focus:border-emerald-500 focus:ring-emerald-500" required>
@@ -64,6 +69,7 @@
                     </select>
                     @error('default_5m_category') <span class="text-[11px] text-rose-500">{{ $message }}</span> @enderror
                 </div>
+                --}}
             </div>
 
             <div>

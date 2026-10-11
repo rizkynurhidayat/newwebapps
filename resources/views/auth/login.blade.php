@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk - Sistem Pemantauan Produksi & Six Sigma</title>
+    <title>Masuk - PT. Trimitra Marganda Unggul | Sistem Pemantauan Produksi & Six Sigma</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo TMU.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full antialiased font-sans flex items-center justify-center p-4 bg-radial from-slate-800 to-slate-950 text-slate-100">
@@ -15,13 +16,12 @@
     }">
         <!-- App Logo & Title -->
         <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-600 text-white shadow-xl shadow-emerald-600/30 mb-4 ring-4 ring-emerald-500/20">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                </svg>
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white p-2.5 shadow-2xl shadow-emerald-950/50 mb-4 ring-4 ring-white/10">
+                <img src="{{ asset('images/logo TMU.png') }}" alt="PT. Trimitra Marganda Unggul" class="w-full h-full object-contain">
             </div>
-            <h1 class="text-2xl font-bold text-white tracking-tight">Sistem Produksi & Six Sigma</h1>
-            <p class="text-sm text-slate-400 mt-1">Pemantauan Mutu & Pengendalian Cacat Manufaktur (PT)</p>
+            <h1 class="text-2xl font-bold text-white tracking-tight">PT. Trimitra Marganda Unggul</h1>
+            <p class="text-sm text-slate-400 mt-1">Sistem Pemantauan Produksi & Pengendalian Cacat Six Sigma</p>
+            <p class="text-xs text-emerald-400 font-medium mt-0.5">Lini Stamping Press &bull; Bracket Seat Leg Mobil</p>
         </div>
 
         <!-- Login Card -->
@@ -92,7 +92,8 @@
             <!-- Quick Demo Credentials Box -->
             <div class="mt-6 pt-5 border-t border-slate-700/60">
                 <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center mb-3">Akun Demo (Klik untuk Isi Cepat):</p>
-                <div class="grid grid-cols-3 gap-2">
+                {{-- <div class="grid grid-cols-3 gap-2"> --}}
+                <div class="grid grid-cols-2 gap-2">
                     <button type="button" @click="fillDemo('admin@company.com', 'password')"
                             class="py-2 px-2 bg-slate-900/80 hover:bg-slate-700 border border-slate-700 rounded-lg text-center transition-colors">
                         <span class="block text-xs font-bold text-purple-300">Plant Mgr</span>
@@ -103,16 +104,16 @@
                         <span class="block text-xs font-bold text-emerald-300">Lead QC</span>
                         <span class="text-[10px] text-slate-400">Inspector</span>
                     </button>
-                    <button type="button" @click="fillDemo('employee@company.com', 'password')"
+                    {{-- <button type="button" @click="fillDemo('employee@company.com', 'password')"
                             class="py-2 px-2 bg-slate-900/80 hover:bg-slate-700 border border-slate-700 rounded-lg text-center transition-colors">
                         <span class="block text-xs font-bold text-blue-300">Supervisor</span>
                         <span class="text-[10px] text-slate-400">Produksi</span>
-                    </button>
+                    </button> --}}
                 </div>
             </div>
         </div>
 
-        <p class="text-center text-xs text-slate-500 mt-6">&copy; {{ date('Y') }} Sistem Pemantauan Produksi & Six Sigma. PT Manufaktur.</p>
+        <p class="text-center text-xs text-slate-500 mt-6">&copy; {{ date('Y') }} PT. Trimitra Marganda Unggul. Sistem Pemantauan Produksi & Six Sigma.</p>
     </div>
 </body>
 </html>

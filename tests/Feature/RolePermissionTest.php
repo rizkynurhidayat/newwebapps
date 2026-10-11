@@ -16,15 +16,9 @@ beforeEach(function () {
         'is_active' => true,
     ]);
 
-    $this->qcStaff = User::factory()->create([
-        'name' => 'QC Staff Test',
-        'role' => UserRole::Staff,
-        'is_active' => true,
-    ]);
-
-    $this->supervisor = User::factory()->create([
-        'name' => 'Supervisor Test',
-        'role' => UserRole::Employee,
+    $this->qc = User::factory()->create([
+        'name' => 'QC Inspector Test',
+        'role' => UserRole::Qc,
         'is_active' => true,
     ]);
 
@@ -47,7 +41,7 @@ beforeEach(function () {
         'batch_number' => 'BATCH-TEST-001',
         'product_id' => $this->product->id,
         'production_line_id' => $this->line->id,
-        'supervisor_id' => $this->supervisor->id,
+        'supervisor_id' => $this->admin->id,
         'target_qty' => 500,
         'actual_qty' => 500,
         'production_date' => now()->toDateString(),
@@ -55,53 +49,68 @@ beforeEach(function () {
     ]);
 });
 
-test('qc staff can access inspection create but cannot access batch create or user management', function () {
-    // QC Staff can access inspections create
-    $this->actingAs($this->qcStaff)
+test('qc inspector can access inspection create, inspection index, and analytics', function () {
+    // QC can access inspection create
+    $this->actingAs($this->qc)
         ->get(route('admin.inspections.create'))
         ->assertOk();
 
-    // QC Staff cannot access batch create (Forbidden 403)
-    $this->actingAs($this->qcStaff)
+    // QC can access inspection list
+    $this->actingAs($this->qc)
+        ->get(route('admin.inspections.index'))
+        ->assertOk();
+
+    // QC can access DMAIC analytics
+    $this->actingAs($this->qc)
+        ->get(route('admin.analytics.index'))
+        ->assertOk();
+
+    // QC cannot access executive dashboard (redirected to inspection create)
+    $this->actingAs($this->qc)
+        ->get(route('dashboard'))
+        ->assertRedirect(route('admin.inspections.create'));
+
+    // QC cannot access batch management (Forbidden 403)
+    $this->actingAs($this->qc)
         ->get(route('admin.batches.create'))
         ->assertForbidden();
 
-    // QC Staff cannot access user management (Forbidden 403)
-    $this->actingAs($this->qcStaff)
+    // QC cannot access user management (Forbidden 403)
+    $this->actingAs($this->qc)
         ->get(route('admin.users.index'))
         ->assertForbidden();
 
-    // QC Staff cannot create master data products (Forbidden 403)
-    $this->actingAs($this->qcStaff)
+    // QC cannot create master data products (Forbidden 403)
+    $this->actingAs($this->qc)
         ->get(route('admin.products.create'))
         ->assertForbidden();
 });
 
-test('production supervisor can create batches but cannot create inspections or access user management', function () {
-    // Supervisor can access batch create
-    $this->actingAs($this->supervisor)
-        ->get(route('admin.batches.create'))
+test('admin has full access to dashboard, master data, and user management', function () {
+    // Admin can access dashboard
+    $this->actingAs($this->admin)
+        ->get(route('dashboard'))
         ->assertOk();
 
-    // Supervisor can access risks create
-    $this->actingAs($this->supervisor)
-        ->get(route('admin.risks.create'))
+    // Admin can access master data batches
+    $this->actingAs($this->admin)
+        ->get(route('admin.batches.index'))
         ->assertOk();
 
-    // Supervisor cannot create inspections (Forbidden 403)
-    $this->actingAs($this->supervisor)
-        ->get(route('admin.inspections.create'))
-        ->assertForbidden();
+    // Admin can access master data products
+    $this->actingAs($this->admin)
+        ->get(route('admin.products.index'))
+        ->assertOk();
 
-    // Supervisor cannot access user management (Forbidden 403)
-    $this->actingAs($this->supervisor)
+    // Admin can access master data lines
+    $this->actingAs($this->admin)
+        ->get(route('admin.lines.index'))
+        ->assertOk();
+
+    // Admin can access user management
+    $this->actingAs($this->admin)
         ->get(route('admin.users.index'))
-        ->assertForbidden();
-
-    // Supervisor cannot access master data lines create (Forbidden 403)
-    $this->actingAs($this->supervisor)
-        ->get(route('admin.lines.create'))
-        ->assertForbidden();
+        ->assertOk();
 });
 
 test('super admin can access and manage users', function () {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\InspectionStage;
 use App\Http\Requests\StoreQualityInspectionRequest;
 use App\Models\DefectType;
+use App\Models\Product;
 use App\Models\ProductionBatch;
 use App\Models\QualityInspection;
 use App\Services\ProductionService;
@@ -51,14 +52,40 @@ class QualityInspectionController extends Controller
 
     public function create(Request $request): View
     {
+        $singleProduct = Product::first();
+
+        // Cari batch aktif atau batch pertama dari produk tunggal pabrik
+        $defaultBatch = ProductionBatch::with(['product', 'productionLine'])
+            ->where('product_id', $singleProduct?->id)
+            ->whereIn('status', ['in_production', 'draft'])
+            ->latest('production_date')
+            ->first();
+
+        if (! $defaultBatch) {
+            $defaultBatch = ProductionBatch::with(['product', 'productionLine'])->latest('id')->first();
+        }
+
+        if (! $defaultBatch && $singleProduct) {
+            $defaultBatch = ProductionBatch::create([
+                'batch_number' => 'LOT-'.now()->format('Ym').'-0001',
+                'product_id' => $singleProduct->id,
+                'production_date' => now()->toDateString(),
+                'shift' => 'Shift 1',
+                'target_qty' => 1000,
+                'actual_qty' => 1000,
+                'status' => 'in_production',
+            ]);
+            $defaultBatch->load('product');
+        }
+
         $batches = ProductionBatch::with(['product', 'productionLine'])
             ->whereIn('status', ['in_production', 'draft'])
             ->latest('production_date')
             ->get();
 
-        $selectedBatch = null;
+        $selectedBatch = $defaultBatch;
         if ($request->filled('batch_id')) {
-            $selectedBatch = ProductionBatch::with('product')->find($request->batch_id);
+            $selectedBatch = ProductionBatch::with('product')->find($request->batch_id) ?: $defaultBatch;
         }
 
         $defectTypes = DefectType::active()->with('defectCategory')->orderBy('code')->get();
@@ -66,6 +93,8 @@ class QualityInspectionController extends Controller
         $nextInspectionNumber = $this->productionService->generateInspectionNumber();
 
         return view('admin.inspections.create', compact(
+            'singleProduct',
+            'defaultBatch',
             'batches',
             'selectedBatch',
             'defectTypes',

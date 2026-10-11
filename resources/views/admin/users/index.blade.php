@@ -24,29 +24,23 @@
     </div>
 
     <!-- Summary KPI Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Akun Terdaftar</span>
             <div class="text-2xl font-extrabold text-slate-900 font-mono mt-1">{{ $summary['total'] }}</div>
-            <span class="text-[11px] text-slate-500">Karyawan & Manajemen</span>
+            <span class="text-[11px] text-slate-500">Pengguna Sistem Aktif</span>
         </div>
 
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Super Administrator</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Admin</span>
             <div class="text-2xl font-extrabold text-purple-700 font-mono mt-1">{{ $summary['admins'] }}</div>
-            <span class="text-[11px] text-slate-500">Plant Manager (Akses Penuh)</span>
+            <span class="text-[11px] text-slate-500">Dashboard, Cetak Laporan & Kelola Data</span>
         </div>
 
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">QC Inspector (Staff QA)</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">QC Inspector</span>
             <div class="text-2xl font-extrabold text-emerald-700 font-mono mt-1">{{ $summary['staff_qc'] }}</div>
-            <span class="text-[11px] text-slate-500">Pemeriksaan & Uji Six Sigma</span>
-        </div>
-
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Production Supervisor</span>
-            <div class="text-2xl font-extrabold text-blue-700 font-mono mt-1">{{ $summary['supervisors'] }}</div>
-            <span class="text-[11px] text-slate-500">Lot Batch, CAPA, & K3 Mesin</span>
+            <span class="text-[11px] text-slate-500">Input Data Kerusakan & Analisis Grafik</span>
         </div>
     </div>
 
@@ -60,9 +54,8 @@
             <div>
                 <select name="role" class="w-full text-xs rounded-lg border-slate-200 focus:border-emerald-500 focus:ring-emerald-500">
                     <option value="">-- Semua Peran (Role) --</option>
-                    <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Plant Manager / Super Admin</option>
-                    <option value="staff" {{ request('role') === 'staff' ? 'selected' : '' }}>Quality Control (QC) Inspector</option>
-                    <option value="employee" {{ request('role') === 'employee' ? 'selected' : '' }}>Production Supervisor / Staff</option>
+                    <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin (Administrator)</option>
+                    <option value="qc" {{ in_array(request('role'), ['qc', 'staff']) ? 'selected' : '' }}>QC (Quality Control Inspector)</option>
                 </select>
             </div>
 

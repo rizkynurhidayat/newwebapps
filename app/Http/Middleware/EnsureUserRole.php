@@ -26,8 +26,15 @@ class EnsureUserRole
         }
 
         $userRole = $request->user()->role->value;
+        $effectiveRoles = $roles;
+        if (in_array('qc', $roles, true)) {
+            $effectiveRoles[] = 'staff';
+        }
+        if (in_array('staff', $roles, true)) {
+            $effectiveRoles[] = 'qc';
+        }
 
-        if (! empty($roles) && ! in_array($userRole, $roles, true)) {
+        if (! empty($effectiveRoles) && ! in_array($userRole, $effectiveRoles, true)) {
             abort(403, 'Akses Ditolak. Anda tidak memiliki izin untuk mengakses halaman ini.');
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\DefectCategory;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreDefectTypeRequest extends FormRequest
@@ -9,6 +10,29 @@ class StoreDefectTypeRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('defect_category_id')) {
+            $defaultCategory = DefectCategory::firstOrCreate(
+                ['code' => 'GEN'],
+                [
+                    'name' => 'Kategori Standar Mutu',
+                    'description' => 'Kategori mutu umum / standar produksi',
+                ]
+            );
+
+            $this->merge([
+                'defect_category_id' => $defaultCategory->id,
+            ]);
+        }
+
+        if (! $this->filled('default_5m_category')) {
+            $this->merge([
+                'default_5m_category' => 'machine',
+            ]);
+        }
     }
 
     public function rules(): array

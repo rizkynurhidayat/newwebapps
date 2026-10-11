@@ -25,9 +25,15 @@
     <!-- Six Sigma KPI Scorecard -->
     <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-6 text-white shadow-lg border border-slate-700">
         <div class="flex items-center justify-between border-b border-slate-700/80 pb-4 mb-4">
-            <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Six Sigma Quality Metric Certificate</span>
-                <p class="text-xs text-slate-400 mt-0.5">Metodologi DMAIC &bull; Konversi Standar Pergeseran 1.5 &sigma;</p>
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-sm">
+                    <img src="{{ asset('images/logo TMU.png') }}" alt="PT. Trimitra Marganda Unggul" class="w-full h-full object-contain">
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">PT. Trimitra Marganda Unggul</span>
+                    <h2 class="text-sm font-bold text-white leading-tight">Six Sigma Quality Metric Certificate</h2>
+                    <p class="text-[11px] text-slate-400">Metodologi DMAIC &bull; Konversi Standar Pergeseran 1.5 &sigma;</p>
+                </div>
             </div>
             <div class="text-right">
                 <span class="text-xs text-slate-400 block font-mono">Lot: {{ $inspection->productionBatch?->batch_number }}</span>

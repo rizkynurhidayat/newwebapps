@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Pengguna (Users)
+        // 1. Akun Pengguna (Users) - 2 Role: Admin & QC
         $admin = User::firstOrCreate(
             ['email' => 'admin@company.com'],
             [
@@ -33,7 +33,19 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => UserRole::Admin,
                 'phone' => '081234567890',
-                'department' => 'IT & Manajemen Sistem',
+                'department' => 'Manajemen Mutu Pabrik',
+                'is_active' => true,
+            ]
+        );
+
+        $qc = User::firstOrCreate(
+            ['email' => 'qc@company.com'],
+            [
+                'name' => 'Budi Santoso (Lead QC)',
+                'password' => Hash::make('password'),
+                'role' => UserRole::Qc,
+                'phone' => '081234567891',
+                'department' => 'Quality Control & Six Sigma',
                 'is_active' => true,
             ]
         );
@@ -41,35 +53,11 @@ class DatabaseSeeder extends Seeder
         $staff = User::firstOrCreate(
             ['email' => 'staff@company.com'],
             [
-                'name' => 'Ahmad Fauzi (Logistik)',
+                'name' => 'Ahmad Fauzi (QC Inspector)',
                 'password' => Hash::make('password'),
-                'role' => UserRole::Staff,
+                'role' => UserRole::Qc,
                 'phone' => '081298765432',
-                'department' => 'Gudang & Inventaris',
-                'is_active' => true,
-            ]
-        );
-
-        $employee1 = User::firstOrCreate(
-            ['email' => 'employee@company.com'],
-            [
-                'name' => 'Budi Pratama',
-                'password' => Hash::make('password'),
-                'role' => UserRole::Employee,
-                'phone' => '081311223344',
-                'department' => 'Pemasaran & Bisnis',
-                'is_active' => true,
-            ]
-        );
-
-        $employee2 = User::firstOrCreate(
-            ['email' => 'siti.rahma@company.com'],
-            [
-                'name' => 'Siti Rahmawati',
-                'password' => Hash::make('password'),
-                'role' => UserRole::Employee,
-                'phone' => '081355667788',
-                'department' => 'Keuangan & Akuntansi',
+                'department' => 'Quality Control',
                 'is_active' => true,
             ]
         );

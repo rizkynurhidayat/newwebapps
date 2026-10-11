@@ -53,9 +53,14 @@ class User extends Authenticatable
         return $this->role === UserRole::Admin;
     }
 
+    public function isQc(): bool
+    {
+        return $this->role === UserRole::Qc || $this->role === UserRole::Staff;
+    }
+
     public function isStaff(): bool
     {
-        return $this->role === UserRole::Staff;
+        return $this->isQc();
     }
 
     public function isEmployee(): bool

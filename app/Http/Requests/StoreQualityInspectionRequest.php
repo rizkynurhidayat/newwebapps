@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\ProductionBatch;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -33,6 +34,19 @@ class StoreQualityInspectionRequest extends FormRequest
                 'inspection_week' => $this->input('inspection_week') ?: min(4, (int) ceil($dt->day / 7)),
             ]);
         }
+
+        // Auto-fallback untuk konteks 1 jenis produk jika input disembunyikan
+        $batchId = $this->input('production_batch_id');
+        if (! $batchId) {
+            $batchId = ProductionBatch::latest('id')->value('id');
+        }
+
+        $stage = $this->input('inspection_stage') ?: 'in_process';
+
+        $this->merge([
+            'production_batch_id' => $batchId,
+            'inspection_stage' => $stage,
+        ]);
     }
 
     public function rules(): array

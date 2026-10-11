@@ -62,7 +62,43 @@
         <form action="{{ route('admin.inspections.store') }}" method="POST" class="space-y-6">
             @csrf
 
-            <!-- Section 1: Batch & Stage Selection -->
+            <!-- Hidden inputs untuk batch dan tahap pemeriksaan otomatis (Konteks 1 Produk) -->
+            <input type="hidden" name="production_batch_id" value="{{ $defaultBatch->id ?? ($selectedBatch?->id ?? 1) }}">
+            <input type="hidden" name="inspection_stage" value="in_process">
+
+            <!-- Banner Identitas Produk Tunggal Pabrik -->
+            <div class="p-4 bg-emerald-50/80 border border-emerald-200/90 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2.5 bg-emerald-600 text-white rounded-lg shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-950">Produk Manufaktur: {{ $singleProduct->name ?? ($defaultBatch?->product?->name ?? 'Komponen Tunggal Pabrik') }}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-200 text-emerald-900 font-mono">1 Jenis Produk</span>
+                        </div>
+                        <p class="text-xs text-emerald-800 mt-0.5">
+                            Part No: <span class="font-mono font-semibold">{{ $singleProduct->part_number ?? ($defaultBatch?->product?->part_number ?? 'BSL-7110-RH') }}</span> &bull; 
+                            Standar Peluang Cacat (CTQ): <span class="font-semibold">{{ $singleProduct->defect_opportunities_per_unit ?? ($defaultBatch?->product?->defect_opportunities_per_unit ?? 5) }} Titik Kritis</span>
+                            @if($defaultBatch ?? $selectedBatch)
+                                &bull; Lot: <span class="font-mono text-slate-600">{{ ($defaultBatch ?? $selectedBatch)->batch_number }}</span>
+                            @endif
+                        </p>
+                    </div>
+                </div>
+                <div class="text-[11px] text-emerald-700 font-medium bg-white/80 px-3 py-1.5 rounded-lg border border-emerald-200/70 self-start sm:self-auto">
+                    Mode Input Cepat QC (Auto-Lot)
+                </div>
+            </div>
+
+            {{--
+            =============================================================================
+            [KOMENTAR: Fitur Multi-Batch & Tahap Pemeriksaan Dinonaktifkan Sementara]
+            Konteks: PT ini hanya memproduksi 1 jenis produk, sehingga operator QC tidak
+            perlu memilih batch atau tahap secara manual setiap kali menginput data sampling.
+            =============================================================================
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Batch / Lot Produksi <span class="text-rose-500">*</span></label>
@@ -89,6 +125,7 @@
                     @error('inspection_stage') <span class="text-[11px] text-rose-500">{{ $message }}</span> @enderror
                 </div>
             </div>
+            --}}
 
             <!-- Section 2: Sampling Parameters & Inspection Period -->
             <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-4">
@@ -257,7 +294,7 @@
 function inspectionForm() {
     return {
         selectedBatchId: '{{ old('production_batch_id') ?? ($selectedBatch?->id ?? '') }}',
-        opportunitiesPerUnit: {{ $selectedBatch?->product?->defect_opportunities_per_unit ?? 5 }},
+        opportunitiesPerUnit: {{ $singleProduct->defect_opportunities_per_unit ?? ($selectedBatch?->product?->defect_opportunities_per_unit ?? 5) }},
         sampleSize: {{ old('sample_size_inspected', 100) }},
         defectiveUnits: {{ old('defective_units_qty', 0) }},
         defectRows: [],

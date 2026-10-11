@@ -38,13 +38,13 @@
     <div class="print-card w-[380px] bg-white border-2 border-slate-900 rounded-xl p-5 shadow-lg text-slate-900">
         <!-- Header Tag -->
         <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-3">
-            <div class="flex items-center space-x-2">
-                <div class="w-6 h-6 bg-slate-900 text-white rounded flex items-center justify-center font-bold text-xs">
-                    ★
+            <div class="flex items-center space-x-2.5">
+                <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0">
+                    <img src="{{ asset('images/logo TMU.png') }}" alt="TMU Logo" class="w-full h-full object-contain">
                 </div>
                 <div>
-                    <h3 class="text-xs font-black uppercase tracking-wider leading-tight">ASET MILIK PERUSAHAAN</h3>
-                    <p class="text-[9px] text-slate-500 font-semibold leading-tight">DILARANG MEMINDAHKAN TANPA IZIN</p>
+                    <h3 class="text-xs font-black uppercase tracking-wider leading-tight">PT. TRIMITRA MARGANDA UNGGUL</h3>
+                    <p class="text-[9px] text-slate-500 font-semibold leading-tight">ASET RESMI PERUSAHAAN</p>
                 </div>
             </div>
             <span class="text-[10px] font-bold text-slate-700 font-mono">{{ $item->category->code }}</span>
