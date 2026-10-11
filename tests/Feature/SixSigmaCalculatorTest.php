@@ -87,3 +87,49 @@ test('computes spc p-chart control limits properly', function () {
     expect($spc['lcl'])->toBeLessThan(0.05);
     expect($spc['points'])->toHaveCount(3);
 });
+
+test('calculates accurate sigma level for 3119 samples and 14 defects benchmark', function () {
+    // Benchmark: N = 3119, Passed = 3105, Defects = 14, Opportunities = 5
+    // DPO = 14 / (3119 * 5) = 0.0008977236...
+    // NORMSINV(1 - DPO) = 3.1221...
+    // Sigma Level = 3.1221 + 1.5 = 4.6221 => rounded to 4.62
+    $metrics = $this->calculator->calculateMetrics(
+        sampleSize: 3119,
+        passedQty: 3105,
+        defectsCount: 14,
+        opportunitiesPerUnit: 5
+    );
+
+    expect($metrics['dpu'])->toBe(0.0045);
+    expect($metrics['dpo'])->toBe(0.000898);
+    expect($metrics['dpmo'])->toBe(898.0);
+    expect($metrics['yield'])->toBe(99.55);
+    expect($metrics['sigma_level'])->toBe(4.62);
+
+    // Verify raw inverse normal CDF accuracy
+    $exactDpo = 14 / (3119 * 5);
+    $z = $this->calculator->inverseNormalCdf(1.0 - $exactDpo);
+    expect(round($z, 4))->toBe(3.1221);
+    expect(round($z + 1.5, 4))->toBe(4.6221);
+});
+
+test('inverseNormalCdf handles lower tail, central, upper tail, and mathematical symmetry', function () {
+    // Central region
+    expect($this->calculator->inverseNormalCdf(0.5))->toBe(0.0);
+    expect(round($this->calculator->inverseNormalCdf(0.8413447), 4))->toBe(1.0);
+
+    // Lower tail (p < 0.02425) - must not fail operator precedence
+    $zLow = $this->calculator->inverseNormalCdf(0.001);
+    expect(round($zLow, 4))->toBe(-3.0902);
+
+    // Upper tail (p > 0.97575)
+    $zHigh = $this->calculator->inverseNormalCdf(0.999);
+    expect(round($zHigh, 4))->toBe(3.0902);
+
+    // Symmetry test: NormSInv(p) + NormSInv(1 - p) == 0
+    expect(round($zLow + $zHigh, 6))->toBe(0.0);
+
+    // Extreme boundaries
+    expect($this->calculator->inverseNormalCdf(0.0))->toBe(-6.0);
+    expect($this->calculator->inverseNormalCdf(1.0))->toBe(6.0);
+});

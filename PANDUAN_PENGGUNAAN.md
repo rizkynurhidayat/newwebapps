@@ -145,7 +145,10 @@ Menu: **Operasional Pabrik &rarr; Inspeksi Kualitas (QC)** (`/inspections`)
      - **DPO (Defects Per Opportunity)**: $5 / (100 \times 5) = 0.010000$.
      - **DPMO**: $0.010000 \times 1.000.000 = 10.000$.
      - **Yield**: $95.00\%$.
-     - **Sigma Level**: $3.83\sigma$ (kalkulasi inverse normal CDF + $1.5\sigma$ shift).
+     - **Sigma Level**: Dihitung dengan konversi standar industri pergeseran $1.5\sigma$ shift:
+       $$\text{Sigma Level} = \text{NORMSINV}(1 - DPO) + 1.5$$
+       - *Contoh Kasus 1 (100 unit, 5 cacat, O=5)*: $\text{NORMSINV}(1 - 0.010000) + 1.5 = 2.3263 + 1.5 = 3.83\sigma$.
+       - *Contoh Kasus 2 (3.119 unit, 14 cacat, O=5)*: $\text{NORMSINV}(1 - 0.00089772) + 1.5 = 3.1221 + 1.5 = 4.6221\sigma$ (ditampilkan sebagai $4.62\sigma$ pada ringkasan standar).
 8. Klik **Simpan Hasil Inspeksi**. Data tersimpan secara atomik (`DB::transaction`) dan sertifikat inspeksi langsung terbit.
 
 ---
@@ -330,8 +333,10 @@ Buat tiket CAPA apabila:
 
 ### Q: Jika tampilan CSS atau tombol tidak bereaksi, apa yang harus dilakukan?
 Jalankan kompilasi frontend melalui terminal di folder proyek:
+
+
 ```bash
-npm.cmd run build
+npm run build
 ```
 atau jalankan server pengembangan:
 ```bash

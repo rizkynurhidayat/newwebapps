@@ -45,13 +45,14 @@
                 <span class="text-[10px] text-slate-400">Unit Lulus / N</span>
             </div>
 
-            <div class="col-span-2 sm:col-span-1 p-3 bg-slate-800/60 rounded-xl border border-slate-700/50">
+            <div class="col-span-2 sm:col-span-1 p-3 bg-slate-800/60 rounded-xl border border-slate-700/50" :title="'Formula: NORMSINV(1 - DPO) + 1.5 = ' + calculatedSigmaExact + 'σ'">
                 <span class="text-[10px] text-slate-400 uppercase font-semibold block">Sigma Level</span>
                 <div class="flex items-center justify-center space-x-1 mt-1">
                     <span class="text-2xl font-black text-amber-400 font-mono" x-text="calculatedSigma">6.00</span>
                     <span class="text-xs font-bold text-amber-300">&sigma;</span>
                 </div>
-                <span class="text-[10px] font-semibold" :class="calculatedSigma >= 4.0 ? 'text-emerald-400' : (calculatedSigma >= 3.0 ? 'text-amber-400' : 'text-rose-400')" x-text="calculatedSigma >= 4.0 ? 'Kualitas Prima' : (calculatedSigma >= 3.0 ? 'Perlu Perhatian' : 'Kritis / Reject')"></span>
+                <div class="text-[9px] font-mono text-slate-400 mt-0.5" x-show="calculatedSigmaExact !== '6.0000'" x-text="'(' + calculatedSigmaExact + 'σ)'"></div>
+                <span class="text-[10px] font-semibold block mt-0.5" :class="calculatedSigma >= 4.0 ? 'text-emerald-400' : (calculatedSigma >= 3.0 ? 'text-amber-400' : 'text-rose-400')" x-text="calculatedSigma >= 4.0 ? 'Kualitas Prima' : (calculatedSigma >= 3.0 ? 'Perlu Perhatian' : 'Kritis / Reject')"></span>
             </div>
         </div>
     </div>
@@ -266,6 +267,7 @@ function inspectionForm() {
         calculatedDpmo: '0.00',
         calculatedYield: '100.0',
         calculatedSigma: '6.00',
+        calculatedSigmaExact: '6.0000',
 
         init() {
             this.updateBatchInfo();
@@ -328,31 +330,77 @@ function inspectionForm() {
             const dpmo = dpo * 1000000;
             this.calculatedDpmo = Math.round(dpmo).toLocaleString('id-ID');
 
-            // Sigma Level with 1.5 sigma shift approximation
+            // Sigma Level: NORMSINV(1 - DPO) + 1.5 sigma shift
             if (dpmo <= 0 || d === 0) {
                 this.calculatedSigma = '6.00';
-            } else if (dpo >= 0.999) {
+                this.calculatedSigmaExact = '6.0000';
+            } else if (dpo >= 0.999999) {
                 this.calculatedSigma = '0.00';
+                this.calculatedSigmaExact = '0.0000';
             } else {
-                // Approximate Sigma
                 const p = 1.0 - dpo;
                 const z = this.invNorm(p);
                 const sigma = Math.max(0, Math.min(6.0, z + 1.5));
                 this.calculatedSigma = sigma.toFixed(2);
+                this.calculatedSigmaExact = sigma.toFixed(4);
             }
         },
 
-        // Fast Acklam / Hastings normal inverse approximation for client-side preview
+        // High-accuracy rational approximation for Inverse Normal Cumulative Distribution Function (NormSInv)
+        // Based on Peter J. Acklam's algorithm (Central, Lower Tail, and Upper Tail regions)
         invNorm(p) {
             if (p <= 0) return -6;
             if (p >= 1) return 6;
-            const a1 = -3.969683028665376e+01, a2 = 2.209460984245205e+02, a3 = -2.759285104469687e+02;
-            const a4 = 1.383577518672690e+02, a5 = -3.066479806614716e+01, a6 = 2.506628277459239e+00;
-            const b1 = -5.447609879822406e+01, b2 = 1.615858368580409e+02, b3 = -1.556989798598866e+02;
-            const b4 = 6.680131188771972e+01, b5 = -1.328068155288572e+01;
-            const q = p - 0.5;
-            const r = q * q;
-            return (((((a1*r+a2)*r+a3)*r+a4)*r+a5)*r+a6)*q / (((((b1*r+b2)*r+b3)*r+b4)*r+b5)*r+1);
+
+            const a = [
+                -3.969683028665376e+01,
+                2.209460984245205e+02,
+                -2.759285104469687e+02,
+                1.383577518672690e+02,
+                -3.066479806614716e+01,
+                2.506628277459239e+00
+            ];
+            const b = [
+                -5.447609879822406e+01,
+                1.615858368580409e+02,
+                -1.556989798598866e+02,
+                6.680131188771972e+01,
+                -1.328068155288572e+01
+            ];
+            const c = [
+                -7.784894002430293e-03,
+                -3.223964580411365e-01,
+                -2.400758277161838e+00,
+                -2.549732539343734e+00,
+                4.374664141464968e+00,
+                2.938163982698783e+00
+            ];
+            const d = [
+                7.784695709041462e-03,
+                3.224671290700398e-01,
+                2.445134137142996e+00,
+                3.754408661907416e+00
+            ];
+
+            const pLow = 0.02425;
+            const pHigh = 1.0 - pLow;
+
+            if (p < pLow) {
+                const q = Math.sqrt(-2.0 * Math.log(p));
+                return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                    ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1.0);
+            }
+
+            if (p <= pHigh) {
+                const q = p - 0.5;
+                const r = q * q;
+                return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+                    (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1.0);
+            }
+
+            const q = Math.sqrt(-2.0 * Math.log(1.0 - p));
+            return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1.0);
         }
     };
 }
