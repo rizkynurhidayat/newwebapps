@@ -32,27 +32,23 @@ http://newwebapps.test
 ```
 
 ### Akun Login Bawaan (Default Credentials)
-Sistem menyediakan 3 level akun sesuai peran struktural di pabrik manufaktur:
+Sistem menyediakan 2 peran aktif operasional sesuai hak akses sistem:
 
 | Peran (Role) | Email | Password | Jabatan Pabrik | Deskripsi Wewenang |
 |---|---|---|---|---|
-| **Super Admin** (`admin`) | `admin@company.com` | `password` | Plant Manager / Administrator | Memiliki wewenang tertinggi: Akses penuh analitik Six Sigma, master data (tambah/edit/hapus), manajemen pengguna pabrik, dan penghapusan data permanen. |
-| **QC Inspector** (`staff`) | `staff@company.com` | `password` | Lead QC Inspector / Tim Mutu | Bertanggung jawab atas pengujian sampling mutu: Menginput inspeksi batch, mencatat 5 CTQ, simulasi Six Sigma real-time, cetak sertifikat QC, dan membuat tiket CAPA. |
-| **Supervisor** (`employee`) | `employee@company.com` | `password` | Production Supervisor / Line Head | Bertanggung jawab atas operasional lantai pabrik: Membuat jadwal & lot batch produksi, mengelola analisa bahaya & resiko mesin press (K3), serta menindaklanjuti program CAPA. |
+| **Super Admin** (`admin`) | `admin@company.com` | `password` | Plant Manager / Administrator | Memiliki wewenang tertinggi: Akses penuh analitik Six Sigma, master data (tambah/edit/hapus), manajemen pengguna pabrik, edit serta hapus data inspeksi QC (satuan, terpilih, semua). |
+| **QC Inspector** (`qc` / `staff`) | `qc@company.com` / `staff@company.com` | `password` | Lead QC Inspector / Tim Mutu | Bertanggung jawab atas pengujian sampling mutu: Menginput inspeksi batch, mengubah data inspeksi QC, mencatat 5 CTQ, simulasi Six Sigma real-time, cetak sertifikat QC, dan melihat analitik DMAIC. |
 
 ### Matriks Hak Akses & Batasan Menu (Role-Based Access Control)
 
-| Modul / Tindakan | Super Admin (`admin`) | QC Inspector (`staff`) | Supervisor (`employee`) | Keterangan Proteksi |
-|---|:---:|:---:|:---:|---|
-| **Dashboard Eksekutif Six Sigma** | ✅ Penuh | ✅ Lihat | ✅ Lihat | Seluruh pengguna dapat memantau KPI mutu pabrik |
-| **Analitik DMAIC (Pareto, p-Chart, Fishbone)** | ✅ Penuh | ✅ Lihat & Cetak | ✅ Lihat & Cetak | Seluruh pengguna dapat memonitor stabilitas proses |
-| **Input Pemeriksaan Mutu (QC)** | ✅ Buat & Rekap | ✅ **Buat & Rekap** | ❌ Akses Ditolak (403) | Supervisor dilarang menginput hasil inspeksi QC |
-| **Buat / Edit Lot Batch Produksi** | ✅ Buat & Edit | ❌ Akses Ditolak (403) | ✅ **Buat & Edit** | Tim QC dilarang mengubah jadwal/output produksi |
-| **Tindakan Perbaikan (CAPA)** | ✅ Penuh | ✅ Kolaboratif | ✅ Kolaboratif | Kolaborasi lintas departemen penanganan cacat |
-| **Modul K3 Mesin Stamping Press** | ✅ Penuh | 👁️ Hanya Lihat | ✅ **Input & Edit Bahaya** | QC hanya dapat membaca SOP mitigasi bahaya |
-| **Master Data (Produk, Mesin, Cacat)** | ✅ Tambah / Edit / Hapus | 👁️ Hanya Lihat | 👁️ Hanya Lihat | Non-admin dilarang mengubah spesifikasi part/mesin |
-| **Aksi Destruktif (Hapus Data)** | ✅ Diizinkan | ❌ Ditolak (403) | ❌ Ditolak (403) | Mencegah kecurangan atau kehilangan riwayat produksi |
-| **Manajemen Pengguna Pabrik** | ✅ **Eksklusif Admin** | ❌ Sembunyi & Ditolak | ❌ Sembunyi & Ditolak | Hanya Super Admin yang berwenang mengelola akun |
+| Modul / Tindakan | Super Admin (`admin`) | QC Inspector (`qc` / `staff`) | Keterangan Proteksi |
+|---|:---:|:---:|---|
+| **Dashboard Eksekutif Six Sigma** | ✅ Penuh | ↪️ Dialihkan ke Input QC | Dashboard eksekutif dikelola oleh Admin |
+| **Analitik DMAIC (Pareto, p-Chart, Fishbone)** | ✅ Penuh | ✅ Lihat & Cetak | Seluruh pengguna dapat memonitor stabilitas proses |
+| **Input & Ubah Pemeriksaan Mutu (QC)** | ✅ Buat, Ubah, & Rekap | ✅ **Buat, Ubah, & Rekap** | QC dapat mengoreksi data inspeksi yang sudah diinput |
+| **Hapus Data Inspeksi QC (Satuan / Selected / Semua)** | ✅ Diizinkan (Soft Delete) | ❌ Ditolak (403) | Mencegah penghapusan riwayat pemeriksaan tanpa otorisasi Admin |
+| **Master Data, Batch, CAPA, & K3 Mesin Press** | ✅ Penuh | ❌ Ditolak (403) | Pengelolaan master data & operasional khusus Admin |
+| **Manajemen Pengguna Pabrik** | ✅ **Eksklusif Admin** | ❌ Sembunyi & Ditolak | Hanya Super Admin yang berwenang mengelola akun |
 
 ---
 
@@ -126,20 +122,18 @@ Menu: **Operasional Pabrik &rarr; Batch / Lot Produksi** (`/batches`)
 
 ## 5. Panduan Inspeksi Kualitas (QC) & Kalkulator Six Sigma Real-Time
 
-Menu: **Operasional Pabrik &rarr; Inspeksi Kualitas (QC)** (`/inspections`)
+Menu: **Riwayat Inspeksi QC** / **Data Hasil Inspeksi** (`/inspections`)
 
-### Langkah Melakukan Inspeksi Kualitas:
-1. Klik tombol **`+ Mulai Inspeksi QC`**.
-2. Pilih nomor **Batch Produksi** yang akan diperiksa.
-3. Tentukan **Waktu Pemeriksaan** dan **Tahap Inspeksi** (`In-Process` atau `Final QA`).
-4. Masukkan **Ukuran Sampel Diperiksa ($N$)** (contoh: `100` unit).
-5. Masukkan **Jumlah Unit Reject Fisik** (contoh: `5` unit).
-6. **Pencatatan Rincian 5 Cacat CTQ**:
+### A. Langkah Melakukan Inspeksi Kualitas:
+1. Klik tombol **`+ Input Pemeriksaan Baru`** (atau menu **`Input Data Kerusakan`**).
+2. Tentukan **Tahun, Bulan, dan Minggu ke-(1-4)** pelaksanaan inspeksi.
+3. Masukkan **Ukuran Sampel Diperiksa ($N$)** (contoh: `100` unit) dan **Jumlah Unit Ditemukan Cacat** (contoh: `5` unit).
+4. **Pencatatan Rincian 5 Cacat CTQ**:
    - Klik **`+ Tambah Baris Cacat`**.
    - Pilih jenis cacat (contoh: *excrap*), isi jumlah cacat (misal: `3`), pilih faktor akar masalah 5M+1E (*Machine*), dan isi catatan lapangan.
    - Tambah baris lagi untuk cacat lainnya (contoh: *blank minus*, jumlah: `2`, faktor: *Material*).
-7. **Kalkulator Live Six Sigma**:
-   - Di sisi kanan formulir, sistem secara seketika menghitung metrik tanpa perlu refresh:
+5. **Kalkulator Live Six Sigma**:
+   - Di sisi atas formulir, sistem secara seketika menghitung metrik tanpa perlu refresh:
      - **Total Cacat ($D$)**: $3 + 2 = 5$ titik cacat.
      - **DPU (Defects Per Unit)**: $5 / 100 = 0.0500$.
      - **DPO (Defects Per Opportunity)**: $5 / (100 \times 5) = 0.010000$.
@@ -149,7 +143,19 @@ Menu: **Operasional Pabrik &rarr; Inspeksi Kualitas (QC)** (`/inspections`)
        $$\text{Sigma Level} = \text{NORMSINV}(1 - DPO) + 1.5$$
        - *Contoh Kasus 1 (100 unit, 5 cacat, O=5)*: $\text{NORMSINV}(1 - 0.010000) + 1.5 = 2.3263 + 1.5 = 3.83\sigma$.
        - *Contoh Kasus 2 (3.119 unit, 14 cacat, O=5)*: $\text{NORMSINV}(1 - 0.00089772) + 1.5 = 3.1221 + 1.5 = 4.6221\sigma$ (ditampilkan sebagai $4.62\sigma$ pada ringkasan standar).
-8. Klik **Simpan Hasil Inspeksi**. Data tersimpan secara atomik (`DB::transaction`) dan sertifikat inspeksi langsung terbit.
+6. Klik **`Simpan Hasil Pemeriksaan`**. Data tersimpan secara atomik (`DB::transaction`) dan sertifikat inspeksi langsung terbit.
+
+### B. Mengubah Data Hasil Inspeksi QC (Admin & QC Inspector):
+1. Buka daftar inspeksi (`/inspections`) lalu klik **`Edit`** pada baris data, atau klik **`Edit Data`** pada halaman detail sertifikat QC (`/inspections/{id}`).
+2. Perbarui periode pemeriksaan, ukuran sampel ($N$), jumlah unit cacat, catatan, status selesai batch, atau tambah/ubah/hapus baris rincian cacat 5M+1E.
+3. Kalkulator *real-time* langsung menampilkan preview metrik Six Sigma hasil perubahan.
+4. Klik **`Simpan Perubahan Inspeksi`**. Sistem menghitung ulang seluruh nilai `DPU`, `DPO`, `DPMO`, `Yield %`, `Sigma Level`, status kelulusan, dan menyinkronkan rincian cacat secara atomik dengan tetap mempertahankan nomor QC awal.
+
+### C. Menghapus Data Hasil Inspeksi QC (Khusus Super Admin):
+Penghapusan menggunakan mekanisme **Soft Delete** (`deleted_at`), sehingga data keluar dari daftar aktif, Dashboard Eksekutif, serta Analitik DMAIC namun arsip historisnya tetap terjaga di database:
+1. **Hapus Satu Per Satu**: Klik tombol **`Hapus`** pada kolom Aksi baris tabel (atau tombol **`Hapus`** di halaman detail sertifikat QC), lalu konfirmasi pada dialog modal.
+2. **Hapus Selected (Terpilih)**: Centang checkbox pada baris-baris yang ingin dihapus (atau centang checkbox header untuk memilih seluruh baris di halaman aktif), lalu klik tombol **`Hapus Terpilih`** pada bilah aksi massal dan konfirmasi.
+3. **Hapus Semua**: Klik tombol **`Hapus Semua`** di pojok kanan atas halaman daftar inspeksi QC untuk menghapus seluruh data hasil inspeksi QC aktif di database setelah konfirmasi jumlah total data.
 
 ---
 

@@ -41,9 +41,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/inspections', [QualityInspectionController::class, 'store'])->name('admin.inspections.store');
         Route::post('/api/inspections/calculate-preview', [QualityInspectionController::class, 'calculatePreview'])->name('admin.inspections.calculate-preview');
 
-        // Riwayat & Detail Pemeriksaan QC
+        // Riwayat, Detail & Perubahan Pemeriksaan QC
         Route::get('/inspections', [QualityInspectionController::class, 'index'])->name('admin.inspections.index');
         Route::get('/inspections/{inspection}', [QualityInspectionController::class, 'show'])->name('admin.inspections.show');
+        Route::get('/inspections/{inspection}/edit', [QualityInspectionController::class, 'edit'])->name('admin.inspections.edit');
+        Route::put('/inspections/{inspection}', [QualityInspectionController::class, 'update'])->name('admin.inspections.update');
 
         // Analisis Grafik Mutu (DMAIC: Pareto 80/20, SPC p-Chart, Fishbone 5M+1E)
         Route::get('/analytics', [SixSigmaAnalyticsController::class, 'index'])->name('admin.analytics.index');
@@ -53,6 +55,11 @@ Route::middleware('auth')->group(function () {
     // 2. MODUL ADMINISTRATOR (Dashboard Eksekutif, Cetak Laporan & Kelola Data Master)
     // =========================================================================
     Route::middleware('role:admin')->group(function () {
+        // Penghapusan Data Hasil Inspeksi QC (Khusus Admin)
+        Route::delete('/inspections/bulk-destroy', [QualityInspectionController::class, 'bulkDestroy'])->name('admin.inspections.bulk-destroy');
+        Route::delete('/inspections/destroy-all', [QualityInspectionController::class, 'destroyAll'])->name('admin.inspections.destroy-all');
+        Route::delete('/inspections/{inspection}', [QualityInspectionController::class, 'destroy'])->name('admin.inspections.destroy');
+
         // Kelola Data: Manajemen Pengguna (Akun Admin & QC)
         Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('admin.users.toggle-status');
         Route::resource('users', UserController::class)->names('admin.users');

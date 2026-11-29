@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\InspectionStage;
+use App\Http\Requests\BulkDestroyQualityInspectionRequest;
 use App\Http\Requests\StoreQualityInspectionRequest;
+use App\Http\Requests\UpdateQualityInspectionRequest;
 use App\Models\DefectType;
 use App\Models\Product;
 use App\Models\ProductionBatch;
@@ -45,9 +47,19 @@ class QualityInspectionController extends Controller
             $query->where('result_status', $request->result);
         }
 
-        $inspections = $query->latest('inspection_time')->paginate(10)->withQueryString();
+        $printableInspections = (clone $query)->latest('inspection_time')->latest('id')->get();
+        $inspections = $query->latest('inspection_time')->latest('id')->paginate(10)->withQueryString();
+        $totalInspectionsCount = QualityInspection::count();
 
-        return view('admin.inspections.index', compact('inspections'));
+        $printSummary = [
+            'count' => $printableInspections->count(),
+            'total_sample' => $printableInspections->sum('sample_size_inspected'),
+            'total_defective' => $printableInspections->sum('defective_units_qty'),
+            'avg_yield' => $printableInspections->isNotEmpty() ? round((float) $printableInspections->avg('yield_percentage'), 2) : 0.0,
+            'avg_sigma' => $printableInspections->isNotEmpty() ? round((float) $printableInspections->avg('sigma_level'), 2) : 0.0,
+        ];
+
+        return view('admin.inspections.index', compact('inspections', 'totalInspectionsCount', 'printableInspections', 'printSummary'));
     }
 
     public function create(Request $request): View
@@ -125,6 +137,79 @@ class QualityInspectionController extends Controller
         ]);
 
         return view('admin.inspections.show', compact('inspection'));
+    }
+
+    public function edit(QualityInspection $inspection): View
+    {
+        $inspection->load([
+            'productionBatch.product',
+            'productionBatch.productionLine',
+            'inspectionDefects.defectType',
+        ]);
+
+        $usedDefectTypeIds = $inspection->inspectionDefects->pluck('defect_type_id')->filter()->all();
+        $defectTypes = DefectType::query()
+            ->where(function ($query) use ($usedDefectTypeIds) {
+                $query->where('is_active', true);
+                if (! empty($usedDefectTypeIds)) {
+                    $query->orWhereIn('id', $usedDefectTypeIds);
+                }
+            })
+            ->with('defectCategory')
+            ->orderBy('code')
+            ->get();
+
+        $singleProduct = $inspection->productionBatch?->product ?? Product::first();
+        $defaultBatch = $inspection->productionBatch;
+        $selectedBatch = $inspection->productionBatch;
+        $stages = InspectionStage::cases();
+
+        return view('admin.inspections.edit', compact(
+            'inspection',
+            'singleProduct',
+            'defaultBatch',
+            'selectedBatch',
+            'defectTypes',
+            'stages'
+        ));
+    }
+
+    public function update(UpdateQualityInspectionRequest $request, QualityInspection $inspection): RedirectResponse
+    {
+        $updated = $this->productionService->updateInspection($inspection, $request->validated());
+
+        return redirect()->route('admin.inspections.show', $updated)
+            ->with('success', "Pemeriksaan {$updated->inspection_number} berhasil diperbarui. Tingkat Kualitas: {$updated->sigma_level} Sigma.");
+    }
+
+    public function destroy(QualityInspection $inspection): RedirectResponse
+    {
+        $inspectionNumber = $inspection->inspection_number;
+        $this->productionService->deleteInspection($inspection);
+
+        return redirect()->route('admin.inspections.index')
+            ->with('success', "Data pemeriksaan {$inspectionNumber} berhasil dihapus.");
+    }
+
+    public function bulkDestroy(BulkDestroyQualityInspectionRequest $request): RedirectResponse
+    {
+        $deletedCount = $this->productionService->bulkDeleteInspections($request->validated('ids'));
+
+        return redirect()->route('admin.inspections.index')
+            ->with('success', "{$deletedCount} data pemeriksaan QC terpilih berhasil dihapus.");
+    }
+
+    public function destroyAll(): RedirectResponse
+    {
+        $deletedCount = $this->productionService->deleteAllInspections();
+
+        if ($deletedCount === 0) {
+            return redirect()->route('admin.inspections.index')
+                ->with('error', 'Tidak ada data pemeriksaan QC untuk dihapus.');
+        }
+
+        return redirect()->route('admin.inspections.index')
+            ->with('success', "Seluruh data pemeriksaan QC ({$deletedCount} data) berhasil dihapus.");
     }
 
     /**

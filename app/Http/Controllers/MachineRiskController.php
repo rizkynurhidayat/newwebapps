@@ -37,9 +37,10 @@ class MachineRiskController extends Controller
             });
         }
 
+        $printableRisks = (clone $query)->orderByDesc('risk_score')->get();
         $risks = $query->orderByDesc('risk_score')->paginate(10)->withQueryString();
 
-        return view('admin.risks.index', compact('summary', 'matrix', 'risks'));
+        return view('admin.risks.index', compact('summary', 'matrix', 'risks', 'printableRisks'));
     }
 
     public function create(): View

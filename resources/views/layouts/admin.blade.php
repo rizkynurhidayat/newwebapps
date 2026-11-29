@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-50">
+<html lang="id" class="h-full bg-slate-50 print:h-auto print:bg-white">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,8 +11,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     @stack('styles')
 </head>
-<body class="h-full antialiased font-sans text-slate-800" x-data="{ sidebarOpen: false }">
-    <div class="min-h-full flex">
+<body class="h-full antialiased font-sans text-slate-800 print:h-auto print:bg-white" x-data="{ sidebarOpen: false }">
+    <div class="min-h-full flex print:block print:min-h-0">
         <!-- Mobile Sidebar Backdrop -->
         <div x-show="sidebarOpen" 
              x-transition:enter="transition-opacity ease-linear duration-300"
@@ -21,13 +21,13 @@
              x-transition:leave="transition-opacity ease-linear duration-300"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             class="fixed inset-0 z-40 bg-slate-900/60 lg:hidden" 
+             class="fixed inset-0 z-40 bg-slate-900/60 lg:hidden print:hidden" 
              @click="sidebarOpen = false" 
              style="display: none;"></div>
 
         <!-- Sidebar Navigation -->
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" 
-               class="fixed inset-y-0 left-0 z-50 w-72 bg-slate-900 text-slate-200 flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0">
+               class="fixed inset-y-0 left-0 z-50 w-72 bg-slate-900 text-slate-200 flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 print:hidden">
             <!-- App Brand / Logo -->
             <div class="flex items-center justify-between h-16 px-5 bg-slate-950 border-b border-slate-800/80">
                 <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 min-w-0">
@@ -61,8 +61,8 @@
                     </a>
 
                     <a href="{{ route('admin.inspections.index') }}" 
-                       class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('admin.inspections.index') || request()->routeIs('admin.inspections.show') ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-500/20' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
-                        <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.inspections.index') || request()->routeIs('admin.inspections.show') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('admin.inspections.index') || request()->routeIs('admin.inspections.show') || request()->routeIs('admin.inspections.edit') ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-500/20' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                        <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.inspections.index') || request()->routeIs('admin.inspections.show') || request()->routeIs('admin.inspections.edit') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                         Riwayat Inspeksi QC
@@ -186,23 +186,23 @@
         </aside>
 
         <!-- Main Content Area -->
-        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden print:block print:overflow-visible">
             <!-- Topbar Header -->
-            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 z-10">
-                <div class="flex items-center space-x-3">
-                    <button @click="sidebarOpen = true" class="lg:hidden p-2 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-100">
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between gap-2 px-4 sm:px-6 z-10 print:hidden">
+                <div class="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1">
+                    <button @click="sidebarOpen = true" aria-label="Buka menu navigasi" class="lg:hidden p-2 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-100 shrink-0">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
                     </button>
-                    <div class="flex items-center text-sm text-slate-500">
-                        <span class="font-medium text-slate-800">PT. Trimitra Marganda Unggul</span>
-                        <span class="mx-2 text-slate-300">/</span>
-                        <span class="text-slate-600">{{ $header ?? 'Dashboard' }}</span>
+                    <div class="flex items-center text-xs sm:text-sm text-slate-500 min-w-0">
+                        <span class="font-medium text-slate-800 truncate">PT. Trimitra Marganda Unggul</span>
+                        <span class="hidden sm:inline mx-2 text-slate-300 shrink-0">/</span>
+                        <span class="hidden sm:inline text-slate-600 truncate">{{ $header ?? 'Dashboard' }}</span>
                     </div>
                 </div>
 
-                <div class="flex items-center space-x-3">
+                <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
                     <!-- Quick CTQ Status -->
                     <div class="hidden sm:flex items-center px-3 py-1 bg-emerald-50 border border-emerald-200 rounded-full text-xs text-emerald-700 font-medium">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
@@ -211,9 +211,12 @@
 
                     <!-- User Dropdown Menu -->
                     <div class="relative" x-data="{ userMenuOpen: false }">
-                        <button @click="userMenuOpen = !userMenuOpen" class="flex items-center space-x-2 text-sm text-slate-700 hover:text-slate-900 focus:outline-none">
+                        <button @click="userMenuOpen = !userMenuOpen" class="flex items-center space-x-2 text-sm text-slate-700 hover:text-slate-900 focus:outline-none p-1 rounded-lg hover:bg-slate-100 md:hover:bg-transparent">
+                            <span class="w-7 h-7 rounded-full bg-slate-800 text-emerald-400 flex items-center justify-center font-bold text-[10px] font-mono md:hidden">
+                                {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 2)) }}
+                            </span>
                             <span class="font-medium hidden md:inline">{{ auth()->user()->name ?? 'User' }}</span>
-                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                             </svg>
                         </button>
@@ -243,10 +246,10 @@
             </header>
 
             <!-- Main Page Content Body -->
-            <main class="flex-1 overflow-y-auto bg-slate-50/50 p-4 sm:p-6 lg:p-8">
+            <main class="flex-1 overflow-y-auto bg-slate-50/50 p-4 sm:p-6 lg:p-8 print:overflow-visible print:bg-white print:p-0">
                 <!-- Global Flash Notifications -->
                 @if(session('success'))
-                    <div x-data="{ show: true }" x-show="show" class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start justify-between shadow-sm">
+                    <div x-data="{ show: true }" x-show="show" class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start justify-between shadow-sm print:hidden">
                         <div class="flex items-center space-x-3">
                             <svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -262,7 +265,7 @@
                 @endif
 
                 @if(session('error'))
-                    <div x-data="{ show: true }" x-show="show" class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start justify-between shadow-sm">
+                    <div x-data="{ show: true }" x-show="show" class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start justify-between shadow-sm print:hidden">
                         <div class="flex items-center space-x-3">
                             <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>

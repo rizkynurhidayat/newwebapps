@@ -39,8 +39,10 @@ class ManufacturingDashboardController extends Controller
         $avgDpmo = $inspections->isNotEmpty() ? round($inspections->avg('dpmo'), 0) : 0;
         $openCapaCount = CapaAction::whereIn('status', [CapaStatus::Open, CapaStatus::InProgress])->count();
 
-        // 2. Pareto 80/20 Calculation (from all defects)
-        $allDefects = InspectionDefect::with('defectType.defectCategory')->get();
+        // 2. Pareto 80/20 Calculation (from active inspection defects only)
+        $allDefects = InspectionDefect::whereHas('qualityInspection')
+            ->with('defectType.defectCategory')
+            ->get();
         $paretoData = $this->sixSigmaCalculator->calculatePareto($allDefects);
 
         // 3. SPC Control Chart (p-chart from past 15 inspections)

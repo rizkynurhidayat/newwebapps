@@ -4,7 +4,7 @@
 
 Dokumen ini mencatat seluruh kemajuan pengerjaan proyek secara berkala, rinci, dan terstruktur. Dokumen ini menjadi acuan status saat ini, histori perubahan, serta panduan verifikasi/rollback jika terjadi kendala.
 
-**Terakhir Diperbarui:** 2026-09-27 16:30  
+**Terakhir Diperbarui:** 2026-11-29 20:45  
 **Status Keseluruhan:** ✅ Selesai 100% (Seluruh Modul Manufaktur, Six Sigma DMAIC, K3 Mesin Press, serta RBAC & Manajemen Pengguna Aktif & Teruji)
 
 ---
@@ -27,6 +27,9 @@ Dokumen ini mencatat seluruh kemajuan pengerjaan proyek secara berkala, rinci, d
 | **FE/BE**| **Fase 12**| Modul Analisa Resiko Kerja Mesin Stamping Press (Poin 4-6 Skripsi) | ✅ Selesai | 2026-09-27 15:46 |
 | **FE/BE**| **Fase 13**| Pengetatan Hak Akses Peran (RBAC) & Modul Manajemen Pengguna Super Admin | ✅ Selesai | 2026-09-27 16:25 |
 | **FE/BE**| **Fase 14**| Input Pemeriksaan QC Berbasis Dropdown Bulan & Pilihan Minggu (1-4) | ✅ Selesai | 2026-10-04 23:45 |
+| **FE/BE**| **Fase 15**| Identitas Resmi PT. Trimitra Marganda Unggul & Logo TMU | ✅ Selesai | 2026-10-11 21:09 |
+| **FE/BE**| **Fase 16**| Fitur Ubah & Hapus Data Hasil Inspeksi QC (Satuan, Selected, & Hapus Semua) | ✅ Selesai | 2026-11-29 20:45 |
+| **FE/BE**| **Fase 17**| Standardisasi Cetak Resmi (Bebas Menu Website, Kop Surat TMU, 5 Modul Cetak) | ✅ Selesai | 2026-11-29 22:22 |
 
 *Keterangan Status: ⏳ Menunggu | 🔄 In Progress | ✅ Selesai | ⚠️ Perlu Review*
 
@@ -112,6 +115,19 @@ Dokumen ini mencatat seluruh kemajuan pengerjaan proyek secara berkala, rinci, d
 - [x] **Step 15.5**: Penyelarasan konfigurasi lingkungan: `.env`, `.env.example`, dan `config/app.php` dengan `APP_NAME="PT. Trimitra Marganda Unggul"`.
 - [x] **Step 15.6**: Verifikasi pengujian Pest (41 tests, 198 assertions lulus 100%) dan formatting Laravel Pint.
 
+### [Fase 16] Fitur Ubah & Hapus Data Hasil Inspeksi QC (Satuan, Selected, & Hapus Semua) — ✅ Selesai
+- [x] **Step 16.1**: Form Request `UpdateQualityInspectionRequest` & `BulkDestroyQualityInspectionRequest` lengkap dengan normalisasi periode bulan/minggu, validasi array IDs aktif, dan proteksi otorisasi.
+- [x] **Step 16.2**: Pembaruan `ProductionService`: perbaikan `generateInspectionNumber()` dengan `withTrashed()` agar nomor `QC-YYYYMM-XXXX` tidak bentrok setelah soft delete, ekstraksi helper metrik Six Sigma, serta penambahan `updateInspection()`, `deleteInspection()`, `bulkDeleteInspections()`, dan `deleteAllInspections()`.
+- [x] **Step 16.3**: Pembaruan `QualityInspectionController`, `ManufacturingDashboardController`, `DefectTypeController`, serta rute RBAC di `routes/web.php` (`edit`/`update` untuk Admin & QC; `destroy`/`bulk-destroy`/`destroy-all` khusus Admin).
+- [x] **Step 16.4**: Ekstraksi partial `resources/views/admin/inspections/_form.blade.php`, pembuatan `edit.blade.php`, pembaruan `create.blade.php`, `show.blade.php`, `layouts/admin.blade.php`, serta penambahan checkbox, toolbar bulk delete, tombol Hapus Semua, dan modal konfirmasi terpadu di `index.blade.php`.
+- [x] **Step 16.5**: Pembaruan dokumentasi `PANDUAN_PENGGUNAAN.md` & `PROGRESS.md`, formatting Laravel Pint, build Vite, serta eksekusi `tests/Feature/QualityInspectionCrudTest.php` (seluruh 50 Pest tests, 283 assertions lulus 100%).
+
+### [Fase 17] Perbaikan & Standardisasi Tampilan Cetak (Print Layout) + Kop Surat Resmi — ✅ Selesai
+- [x] **Step 17.1**: Penambahan aturan `@media print` A4 (`resources/css/app.css`), penyembunyian sidebar/backdrop/flash (`print:hidden`) dan overflow multi-halaman (`print:overflow-visible`) di `resources/views/layouts/admin.blade.php`, serta pembuatan partial Kop Surat resmi `resources/views/partials/print-header.blade.php` dengan logo TMU dan nama perusahaan `PT. Trimitra Marganda Unggul`.
+- [x] **Step 17.2**: Pembaruan `QualityInspectionController@index` dan `MachineRiskController@index` untuk menyertakan query penuh tanpa paginasi bagi mode cetak (`$printableInspections`, `$printSummary`, `$printableRisks`), serta perbaikan kontras, catatan QC, dan tabel cetak utuh di `inspections/show.blade.php`, `inspections/index.blade.php`, dan `risks/index.blade.php`.
+- [x] **Step 17.3**: Pembaruan `analytics/index.blade.php` (snapshot PNG `Chart.js` via `toBase64Image()`, Kop Surat beserta filter aktif, penyembunyian kolom aksi) dan `capa/show.blade.php` (tombol `Cetak Laporan CAPA`, Kop Surat resmi, border & page-break rapi), serta penghapusan string LaTeX/markdown mentah pada `risks/index.blade.php`.
+- [x] **Step 17.4**: Pembuatan pengujian otomatis `tests/Feature/PrintReportViewsTest.php` (6 Pest tests) serta verifikasi `Laravel Pint`, `view:cache`, `npm.cmd run build`, dan seluruh `56 tests` (`336 assertions`) Pest lulus 100%.
+
 ---
 
 ## 📌 Log Riwayat Aktivitas & Perubahan
@@ -132,3 +148,5 @@ Dokumen ini mencatat seluruh kemajuan pengerjaan proyek secara berkala, rinci, d
 | 2026-09-27 16:41 | Fase 13 / UI Contrast Polish | Peningkatan kontras warna lencana (badge) dan penggelapan warna teks (`text-*-950`) pada kolom Status, Keparahan, dan Kategori 5M+1E di seluruh tabel. | Teks badge jauh lebih kontras, tajam, dan mudah dibaca (WCAG AAA). 33 tests lulus 100%. |
 | 2026-10-04 23:45 | Fase 14 / QC Inspection Period | Implementasi input Waktu Pemeriksaan berbasis Dropdown Bulan dan Pilihan Minggu (1-4), migrasi tabel `quality_inspections`, accessor period, view updates, and Pest feature tests. | 37 Pest feature tests lulus 100% (168 assertions). Pint passed. |
 | 2026-10-11 21:09 | Fase 15 / Branding PT & Logo | Integrasi logo TMU (`logo TMU.png`) dan standardisasi nama perusahaan "PT. Trimitra Marganda Unggul" pada layout admin, login, topbar, barcode, sertifikat QC, serta .env & app.php. | 41 Pest feature tests lulus 100% (198 assertions). Pint passed. |
+| 2026-11-29 20:45 | Fase 16 / QC Inspection Edit & Delete | Implementasi fitur ubah (Admin & QC) dan hapus soft delete satuan, selected, & hapus semua (Admin) beserta modal konfirmasi, perbaikan soft-delete dashboard/nomor QC, update `PANDUAN_PENGGUNAAN.md`, dan `QualityInspectionCrudTest`. | 50 Pest tests (283 assertions) lulus 100%, Pint passed, Vite build sukses. |
+| 2026-11-29 22:21 | Fase 17 / Print Layout & Kop Surat | Standardisasi `@media print` A4 & penyembunyian menu website di `layouts/admin.blade.php`, Kop Surat resmi (`partials/print-header.blade.php` dengan logo TMU & `PT. Trimitra Marganda Unggul`), data cetak utuh tanpa terpotong paginasi pada rekap QC & K3, konversi gambar grafik Chart.js pada laporan analitik, tombol cetak CAPA, serta `PrintReportViewsTest`. | 56 Pest tests (336 assertions) lulus 100%, Pint passed, Vite build sukses (`694ms`). |

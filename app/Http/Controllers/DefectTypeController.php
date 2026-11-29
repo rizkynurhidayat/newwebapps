@@ -14,7 +14,11 @@ class DefectTypeController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = DefectType::query()->with(['defectCategory'])->withCount('inspectionDefects');
+        $query = DefectType::query()
+            ->with(['defectCategory'])
+            ->withCount([
+                'inspectionDefects' => fn ($q) => $q->whereHas('qualityInspection'),
+            ]);
 
         if ($request->filled('search')) {
             $search = $request->search;
