@@ -85,7 +85,72 @@ test('computes spc p-chart control limits properly', function () {
     expect($spc['cl'])->toBe(0.05);
     expect($spc['ucl'])->toBeGreaterThan(0.05);
     expect($spc['lcl'])->toBeLessThan(0.05);
+    expect($spc['has_variable_limits'])->toBeFalse();
     expect($spc['points'])->toHaveCount(3);
+});
+
+test('computes variable sample size spc p-chart limits per week with 6-decimal precision', function () {
+    $weeklySamples = [
+        [2430, 15],
+        [3319, 17],
+        [4550, 17],
+        [3400, 20],
+        [3400, 13],
+        [3600, 15],
+        [3800, 15],
+        [4500, 17],
+        [5200, 14],
+        [5400, 18],
+        [6000, 27],
+        [6000, 29],
+    ];
+
+    $inspections = collect($weeklySamples)->map(function (array $row, int $idx) {
+        return (object) [
+            'id' => $idx + 1,
+            'inspection_number' => 'QC-202611-'.str_pad((string) ($idx + 1), 4, '0', STR_PAD_LEFT),
+            'sample_size_inspected' => $row[0],
+            'defective_units_qty' => $row[1],
+            'inspection_time' => now()->addWeeks($idx),
+        ];
+    });
+
+    $spc = $this->calculator->calculateSpcControlChart($inspections);
+
+    expect($spc['cl'])->toBe(0.004206);
+    expect($spc['has_variable_limits'])->toBeTrue();
+    expect($spc['points'])->toHaveCount(12);
+
+    // Week 1: n=2430, d=15 => p=0.006173, CL=0.004206, UCL=0.008144, LCL=0.000267
+    expect($spc['points'][0]['p'])->toBe(0.006173);
+    expect($spc['points'][0]['cl'])->toBe(0.004206);
+    expect($spc['points'][0]['ucl'])->toBe(0.008144);
+    expect($spc['points'][0]['lcl'])->toBe(0.000267);
+    expect($spc['points'][0]['out_of_control'])->toBeFalse();
+
+    // Week 12: n=6000, d=29 => p=0.004833, UCL=0.006712, LCL=0.001699
+    expect($spc['points'][11]['p'])->toBe(0.004833);
+    expect($spc['points'][11]['ucl'])->toBe(0.006712);
+    expect($spc['points'][11]['lcl'])->toBe(0.001699);
+    expect($spc['ucl_min'])->toBe(0.006712);
+    expect($spc['ucl_max'])->toBe(0.008144);
+    expect($spc['lcl_min'])->toBe(0.000267);
+    expect($spc['lcl_max'])->toBe(0.001699);
+});
+
+test('detects out of control points against each point variable ucl and lcl', function () {
+    $inspections = collect([
+        (object) ['id' => 1, 'inspection_number' => 'QC-1', 'period_label' => 'Apr 2026 (M1)', 'sample_size_inspected' => 100, 'defective_units_qty' => 2, 'inspection_time' => now()],
+        (object) ['id' => 2, 'inspection_number' => 'QC-2', 'period_label' => 'Apr 2026 (M2)', 'sample_size_inspected' => 1000, 'defective_units_qty' => 60, 'inspection_time' => now()->addWeek()],
+        (object) ['id' => 3, 'inspection_number' => 'QC-3', 'period_label' => 'Apr 2026 (M3)', 'sample_size_inspected' => 1000, 'defective_units_qty' => 0, 'inspection_time' => now()->addWeeks(2)],
+    ]);
+
+    $spc = $this->calculator->calculateSpcControlChart($inspections);
+
+    expect($spc['points'][0]['period_label'])->toBe('Apr 2026 (M1)');
+    expect($spc['points'][0]['out_of_control'])->toBeFalse();
+    expect($spc['points'][1]['out_of_control'])->toBeTrue();
+    expect($spc['points'][2]['out_of_control'])->toBeTrue();
 });
 
 test('calculates accurate sigma level for 3119 samples and 14 defects benchmark', function () {

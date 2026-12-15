@@ -201,13 +201,9 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 print:border-slate-300 pb-3">
             <div>
                 <h2 class="text-base font-bold text-slate-900">2. Grafik Kendali Proses Statistik (SPC p-Chart)</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Memantau variasi proporsi produk cacat per lot secara kronologis terhadap Batas Kendali Atas (UCL), Garis Tengah (CL), dan Batas Bawah (LCL).</p>
+                <p class="text-xs text-slate-500 mt-0.5">Memantau variasi proporsi produk cacat (P) secara kronologis terhadap Garis Tengah (CL), Batas Kendali Atas (UCL), dan Batas Bawah (LCL).</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs font-mono shrink-0">
-                <span class="px-2 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 rounded font-bold">UCL: {{ number_format($spc['ucl'] * 100, 2) }}%</span>
-                <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded font-bold">CL: {{ number_format($spc['cl'] * 100, 2) }}%</span>
-                <span class="px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded font-bold">LCL: {{ number_format($spc['lcl'] * 100, 2) }}%</span>
-            </div>
+            @include('partials.spc-badges', ['spc' => $spc])
         </div>
 
         <div class="h-80 print:hidden">
@@ -355,6 +351,7 @@
 </div>
 
 @push('scripts')
+@include('partials.spc-chart-script')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     let paretoChart = null;
@@ -432,66 +429,15 @@ document.addEventListener('DOMContentLoaded', function () {
     // 2. Render Analytics SPC p-Chart
     const spcPoints = @json($spc['points'] ?? []);
     if (spcPoints.length > 0) {
-        const spcLabels = spcPoints.map(p => p.label + ' (' + p.batch_number + ')');
-        const pPercentages = spcPoints.map(p => p.p * 100);
-        const uclLine = Array(spcPoints.length).fill({{ $spc['ucl'] * 100 }});
-        const clLine = Array(spcPoints.length).fill({{ $spc['cl'] * 100 }});
-        const lclLine = Array(spcPoints.length).fill({{ $spc['lcl'] * 100 }});
-
-        const ctxSpc = document.getElementById('analyticsSpcChart').getContext('2d');
-        spcChart = new Chart(ctxSpc, {
-            type: 'line',
-            data: {
-                labels: spcLabels,
-                datasets: [
-                    {
-                        label: 'Defect Rate (%)',
-                        data: pPercentages,
-                        borderColor: '#0284c7',
-                        backgroundColor: '#0284c7',
-                        borderWidth: 2,
-                        pointRadius: 5,
-                        pointHoverRadius: 7,
-                    },
-                    {
-                        label: 'UCL (Batas Kendali Atas)',
-                        data: uclLine,
-                        borderColor: '#ef4444',
-                        borderDash: [6, 4],
-                        borderWidth: 2,
-                        pointRadius: 0,
-                    },
-                    {
-                        label: 'CL (Garis Tengah / Rata-rata)',
-                        data: clLine,
-                        borderColor: '#10b981',
-                        borderWidth: 2,
-                        pointRadius: 0,
-                    },
-                    {
-                        label: 'LCL (Batas Kendali Bawah)',
-                        data: lclLine,
-                        borderColor: '#64748b',
-                        borderDash: [6, 4],
-                        borderWidth: 2,
-                        pointRadius: 0,
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: {
-                    onComplete: function () {
-                        syncChartToImage(spcChart, 'analyticsSpcPrintImg', 'analyticsSpcEmptyPrint');
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: { display: true, text: 'Proporsi Cacat (%)' }
-                    }
-                }
+        spcChart = window.createSpcPChart('analyticsSpcChart', spcPoints, {
+            uclLabel: 'UCL (Batas Kendali Atas)',
+            clLabel: 'CL (Garis Tengah / Rata-rata)',
+            lclLabel: 'LCL (Batas Kendali Bawah)',
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            limitBorderWidth: 2,
+            onComplete: function (chartInstance) {
+                syncChartToImage(chartInstance, 'analyticsSpcPrintImg', 'analyticsSpcEmptyPrint');
             }
         });
     }

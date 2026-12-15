@@ -103,13 +103,13 @@ Sistem mengadopsi siklus peningkatan kualitas **DMAIC (Define - Measure - Analyz
 
 ### 3.5 [CONTROL] Pengendalian Proses Statistik (SPC p-Chart)
 1. **Statistical Process Control (p-Chart)**:
-   - Memantau proporsi cacat ($p_i$) per batch produksi secara kronologis.
+   - Memantau proporsi cacat ($p_i = \frac{d_i}{n_i}$) per periode/batch produksi secara kronologis dengan batas kendali dinamis mengikuti ukuran sampel masing-masing titik ($n_i$).
    - Garis Tengah (*Center Line / CL*): $\bar{p} = \frac{\sum d_i}{\sum n_i}$
    - Batas Kendali Atas (*Upper Control Limit / UCL*):
-     $$UCL = \bar{p} + 3 \sqrt{\frac{\bar{p}(1-\bar{p})}{\bar{n}}}$$
+     $$UCL_i = \min\left(1,\; \bar{p} + 3 \sqrt{\frac{\bar{p}(1-\bar{p})}{n_i}}\right)$$
    - Batas Kendali Bawah (*Lower Control Limit / LCL*):
-     $$LCL = \max\left(0, \bar{p} - 3 \sqrt{\frac{\bar{p}(1-\bar{p})}{\bar{n}}}\right)$$
-   - Peringatan instan (*Out-of-Control Warning*) jika ada batch yang proporsi cacatnya melampaui UCL.
+     $$LCL_i = \max\left(0,\; \bar{p} - 3 \sqrt{\frac{\bar{p}(1-\bar{p})}{n_i}}\right)$$
+   - Peringatan instan (*Out-of-Control Warning*) jika ada titik yang proporsi cacatnya berada di luar batas kendali ($p_i > UCL_i$ atau $p_i < LCL_i$).
 
 ---
 

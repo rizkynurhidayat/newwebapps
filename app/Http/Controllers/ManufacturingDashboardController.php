@@ -45,11 +45,14 @@ class ManufacturingDashboardController extends Controller
             ->get();
         $paretoData = $this->sixSigmaCalculator->calculatePareto($allDefects);
 
-        // 3. SPC Control Chart (p-chart from past 15 inspections)
+        // 3. SPC Control Chart (p-chart from latest 20 inspections in chronological order)
         $spcInspections = QualityInspection::with('productionBatch')
-            ->orderBy('inspection_time', 'asc')
+            ->latest('inspection_time')
+            ->latest('id')
             ->take(20)
-            ->get();
+            ->get()
+            ->reverse()
+            ->values();
         $spcData = $this->sixSigmaCalculator->calculateSpcControlChart($spcInspections);
 
         // 4. Ishikawa 5M+1E Summary

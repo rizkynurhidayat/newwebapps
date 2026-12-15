@@ -174,12 +174,12 @@ Pengguna dapat menyaring data berdasarkan **Produk**, **Lini Mesin Press**, dan 
 - Terdapat tombol shortcut **`+ CAPA Perbaikan`** di setiap baris cacat vital few.
 
 ### 3. Grafik Kendali Proses Statistik (SPC p-Chart)
-- Menampilkan grafik garis fluktuasi proporsi cacat per lot secara kronologis:
-  - Garis Biru: **Defect Rate ($P_i$)** dari masing-masing lot batch.
-  - Garis Putih Putus-putus Merah: **UCL (Upper Control Limit)**.
-  - Garis Hijau: **CL (Center Line / Rata-rata)**.
-  - Garis Abu-abu Putus-putus: **LCL (Lower Control Limit)**.
-- **Deteksi Otomatis Out of Control**: Jika ada titik lot yang nilainya di atas garis UCL, titik tersebut berkedip merah dan sistem otomatis memberi peringatan *"Out of Control"*.
+- Menampilkan grafik garis fluktuasi proporsi cacat ($P$) per periode secara kronologis beserta batas kendali bertangga ala Minitab sesuai ukuran sampel ($n_i$) tiap periode:
+  - Garis Biru (**`P`**): Proporsi cacat ($p_i = d_i / n_i$) dari masing-masing periode/inspeksi.
+  - Garis Putus-putus Merah (**`UCL`**): Batas Kendali Atas (*Upper Control Limit*) per periode.
+  - Garis Hijau (**`CL`**): Garis Tengah (*Center Line* / $\bar{p}$).
+  - Garis Abu-abu Putus-putus (**`LCL`**): Batas Kendali Bawah (*Lower Control Limit*) per periode.
+- **Deteksi Otomatis Out of Control**: Jika ada titik yang nilainya berada di luar batas `UCL` atau `LCL` periode tersebut, titik tersebut ditandai merah dan sistem otomatis memberi peringatan *"Out of Control"*.
 
 ### 4. Matriks Diagram Tulang Ikan (Ishikawa / Fishbone 5M+1E)
 - Mengelompokkan persentase kontribusi penyebab cacat ke dalam 6 dimensi industri:

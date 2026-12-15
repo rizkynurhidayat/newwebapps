@@ -138,15 +138,12 @@
 
         <!-- SPC p-Chart Control Chart -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                 <div>
                     <h2 class="text-sm font-bold text-slate-900">Grafik Kendali Mutu (SPC p-Chart)</h2>
-                    <p class="text-xs text-slate-500">Proporsi cacat per batch vs Batas Kendali Atas (UCL) & Bawah (LCL).</p>
+                    <p class="text-xs text-slate-500">Proporsi cacat (P) per periode vs Garis Tengah (CL), Batas Kendali Atas (UCL) & Bawah (LCL).</p>
                 </div>
-                <div class="flex items-center space-x-2 text-[11px] font-mono">
-                    <span class="text-rose-600">UCL: {{ number_format($spcData['ucl'] * 100, 1) }}%</span>
-                    <span class="text-emerald-600">CL: {{ number_format($spcData['cl'] * 100, 1) }}%</span>
-                </div>
+                @include('partials.spc-badges', ['spc' => $spcData, 'compact' => true])
             </div>
             <div class="h-64">
                 <canvas id="spcChart"></canvas>
@@ -246,6 +243,7 @@
 </div>
 
 @push('scripts')
+@include('partials.spc-chart-script')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     // 1. Render Pareto 80/20 Chart
@@ -306,61 +304,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // 2. Render SPC p-Chart
     const spcPoints = @json($spcData['points'] ?? []);
     if (spcPoints.length > 0) {
-        const spcLabels = spcPoints.map(p => p.label);
-        const pPercentages = spcPoints.map(p => p.p * 100);
-        const uclLine = Array(spcPoints.length).fill({{ $spcData['ucl'] * 100 }});
-        const clLine = Array(spcPoints.length).fill({{ $spcData['cl'] * 100 }});
-        const lclLine = Array(spcPoints.length).fill({{ $spcData['lcl'] * 100 }});
-
-        const ctxSpc = document.getElementById('spcChart').getContext('2d');
-        new Chart(ctxSpc, {
-            type: 'line',
-            data: {
-                labels: spcLabels,
-                datasets: [
-                    {
-                        label: 'Defect Rate (%)',
-                        data: pPercentages,
-                        borderColor: '#0284c7',
-                        backgroundColor: '#0284c7',
-                        borderWidth: 2,
-                        pointRadius: 4,
-                    },
-                    {
-                        label: 'UCL (Batas Atas)',
-                        data: uclLine,
-                        borderColor: '#ef4444',
-                        borderDash: [5, 5],
-                        borderWidth: 1.5,
-                        pointRadius: 0,
-                    },
-                    {
-                        label: 'CL (Garis Tengah)',
-                        data: clLine,
-                        borderColor: '#10b981',
-                        borderWidth: 1.5,
-                        pointRadius: 0,
-                    },
-                    {
-                        label: 'LCL (Batas Bawah)',
-                        data: lclLine,
-                        borderColor: '#64748b',
-                        borderDash: [5, 5],
-                        borderWidth: 1.5,
-                        pointRadius: 0,
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: { display: true, text: 'Proporsi Cacat (%)' }
-                    }
-                }
-            }
+        window.createSpcPChart('spcChart', spcPoints, {
+            uclLabel: 'UCL (Batas Atas)',
+            clLabel: 'CL (Garis Tengah)',
+            lclLabel: 'LCL (Batas Bawah)',
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            limitBorderWidth: 1.5,
         });
     }
 });

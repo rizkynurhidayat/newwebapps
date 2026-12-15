@@ -4,7 +4,7 @@
 
 Dokumen ini mencatat seluruh kemajuan pengerjaan proyek secara berkala, rinci, dan terstruktur. Dokumen ini menjadi acuan status saat ini, histori perubahan, serta panduan verifikasi/rollback jika terjadi kendala.
 
-**Terakhir Diperbarui:** 2026-11-29 20:45  
+**Terakhir Diperbarui:** 2026-12-15 21:15  
 **Status Keseluruhan:** ✅ Selesai 100% (Seluruh Modul Manufaktur, Six Sigma DMAIC, K3 Mesin Press, serta RBAC & Manajemen Pengguna Aktif & Teruji)
 
 ---
@@ -30,6 +30,7 @@ Dokumen ini mencatat seluruh kemajuan pengerjaan proyek secara berkala, rinci, d
 | **FE/BE**| **Fase 15**| Identitas Resmi PT. Trimitra Marganda Unggul & Logo TMU | ✅ Selesai | 2026-10-11 21:09 |
 | **FE/BE**| **Fase 16**| Fitur Ubah & Hapus Data Hasil Inspeksi QC (Satuan, Selected, & Hapus Semua) | ✅ Selesai | 2026-11-29 20:45 |
 | **FE/BE**| **Fase 17**| Standardisasi Cetak Resmi (Bebas Menu Website, Kop Surat TMU, 5 Modul Cetak) | ✅ Selesai | 2026-11-29 22:22 |
+| **FE/BE**| **Fase 18**| Perbaikan Kalkulasi Dinamis ($n_i$) & Label `P`, `CL`, `UCL`, `LCL` Diagram SPC p-Chart | ✅ Selesai | 2026-12-15 21:15 |
 
 *Keterangan Status: ⏳ Menunggu | 🔄 In Progress | ✅ Selesai | ⚠️ Perlu Review*
 
@@ -128,6 +129,12 @@ Dokumen ini mencatat seluruh kemajuan pengerjaan proyek secara berkala, rinci, d
 - [x] **Step 17.3**: Pembaruan `analytics/index.blade.php` (snapshot PNG `Chart.js` via `toBase64Image()`, Kop Surat beserta filter aktif, penyembunyian kolom aksi) dan `capa/show.blade.php` (tombol `Cetak Laporan CAPA`, Kop Surat resmi, border & page-break rapi), serta penghapusan string LaTeX/markdown mentah pada `risks/index.blade.php`.
 - [x] **Step 17.4**: Pembuatan pengujian otomatis `tests/Feature/PrintReportViewsTest.php` (6 Pest tests) serta verifikasi `Laravel Pint`, `view:cache`, `npm.cmd run build`, dan seluruh `56 tests` (`336 assertions`) Pest lulus 100%.
 
+### [Fase 18] Perbaikan Kalkulasi & Visualisasi SPC p-Chart (`P`, `CL`, `UCL`, `LCL`) — ✅ Selesai
+- [x] **Step 18.1**: Pembaruan `SixSigmaCalculatorService::calculateSpcControlChart` untuk menghitung `p`, `cl`, `ucl`, dan `lcl` berpresisi 6 desimal dengan batas kendali dinamis per ukuran sampel ($n_i$) tiap titik inspeksi/minggu, lengkap dengan ringkasan min–maks dan `period_label`.
+- [x] **Step 18.2**: Pembaruan `ManufacturingDashboardController` agar mengambil 20 inspeksi terbaru secara kronologis (dengan tie-breaker `id`) serta `SixSigmaAnalyticsController` agar pengurutan kronologis deterministik.
+- [x] **Step 18.3**: Ekstraksi partial `resources/views/partials/spc-badges.blade.php` dan `resources/views/partials/spc-chart-script.blade.php` untuk Dashboard & Analitik: mengganti label `'Defect Rate (%)'` menjadi `'P'`, menampilkan ke-4 indikator (`P`, `CL`, `UCL`, `LCL`), garis `UCL`/`LCL` bertangga (`stepped: 'middle'`) ala Minitab, label sumbu-X periode mingguan, penyorotan titik *out-of-control*, dan tooltip detail 6 desimal + persen.
+- [x] **Step 18.4**: Penyelarasan `PROJECT_SPEC.md` (Bagian 3.5) dan `PANDUAN_PENGGUNAAN.md` (Bagian 6.3), penambahan pengujian pada `SixSigmaCalculatorTest.php` dan `PrintReportViewsTest.php`, formatting Pint, build Vite, dan verifikasi test suite Pest.
+
 ---
 
 ## 📌 Log Riwayat Aktivitas & Perubahan
@@ -150,3 +157,4 @@ Dokumen ini mencatat seluruh kemajuan pengerjaan proyek secara berkala, rinci, d
 | 2026-10-11 21:09 | Fase 15 / Branding PT & Logo | Integrasi logo TMU (`logo TMU.png`) dan standardisasi nama perusahaan "PT. Trimitra Marganda Unggul" pada layout admin, login, topbar, barcode, sertifikat QC, serta .env & app.php. | 41 Pest feature tests lulus 100% (198 assertions). Pint passed. |
 | 2026-11-29 20:45 | Fase 16 / QC Inspection Edit & Delete | Implementasi fitur ubah (Admin & QC) dan hapus soft delete satuan, selected, & hapus semua (Admin) beserta modal konfirmasi, perbaikan soft-delete dashboard/nomor QC, update `PANDUAN_PENGGUNAAN.md`, dan `QualityInspectionCrudTest`. | 50 Pest tests (283 assertions) lulus 100%, Pint passed, Vite build sukses. |
 | 2026-11-29 22:21 | Fase 17 / Print Layout & Kop Surat | Standardisasi `@media print` A4 & penyembunyian menu website di `layouts/admin.blade.php`, Kop Surat resmi (`partials/print-header.blade.php` dengan logo TMU & `PT. Trimitra Marganda Unggul`), data cetak utuh tanpa terpotong paginasi pada rekap QC & K3, konversi gambar grafik Chart.js pada laporan analitik, tombol cetak CAPA, serta `PrintReportViewsTest`. | 56 Pest tests (336 assertions) lulus 100%, Pint passed, Vite build sukses (`694ms`). |
+| 2026-12-15 21:15 | Fase 18 / Perbaikan SPC p-Chart | Kalkulasi batas kendali dinamis per $n_i$ (6 desimal), penggantian label `'Defect Rate (%)'` menjadi `'P'`, tampilan 4 indikator (`P`, `CL`, `UCL`, `LCL`), garis bertangga `stepped: 'middle'` ala Minitab, label sumbu-X periode mingguan, dan 20 inspeksi terbaru pada Dashboard. | Seluruh Pest tests lulus 100%, Pint passed, Vite build sukses. |

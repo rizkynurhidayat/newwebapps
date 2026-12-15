@@ -41,7 +41,7 @@ class SixSigmaAnalyticsController extends Controller
             $inspectionsQuery->whereDate('inspection_time', '<=', $request->end_date);
         }
 
-        $inspections = $inspectionsQuery->orderBy('inspection_time', 'asc')->get();
+        $inspections = $inspectionsQuery->orderBy('inspection_time', 'asc')->orderBy('id', 'asc')->get();
         $inspectionIds = $inspections->pluck('id');
 
         // Defects Query

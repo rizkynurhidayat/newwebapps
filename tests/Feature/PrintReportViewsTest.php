@@ -268,3 +268,54 @@ test('capa show page renders print button and official letterhead without signat
         ->assertSee('CAPA-202611-0001')
         ->assertDontSee('Tanda Tangan');
 });
+
+test('dashboard and analytics p-chart render P label, stepped limits, period labels, and latest 20 points on dashboard', function () {
+    $service = app(ProductionService::class);
+    $created = [];
+
+    for ($i = 0; $i < 22; $i++) {
+        $month = (int) floor($i / 4) + 1;
+        $week = ($i % 4) + 1;
+        $created[] = $service->recordInspection([
+            'production_batch_id' => $this->batch->id,
+            'inspector_id' => $this->qc->id,
+            'inspection_time' => sprintf('2026-%02d-%02d 09:00:00', $month, ($week - 1) * 7 + 1),
+            'inspection_year' => 2026,
+            'inspection_month' => $month,
+            'inspection_week' => $week,
+            'inspection_stage' => InspectionStage::InProcess->value,
+            'sample_size_inspected' => 1000 + ($i * 100),
+            'defective_units_qty' => 5 + ($i % 3),
+        ]);
+    }
+
+    $dashboardResponse = $this->actingAs($this->admin)->get(route('dashboard'));
+    $dashboardResponse->assertOk()
+        ->assertSee("label: 'P'", false)
+        ->assertSee("stepped: 'middle'", false)
+        ->assertSee('P:')
+        ->assertSee('CL:')
+        ->assertSee('UCL:')
+        ->assertSee('LCL:')
+        ->assertDontSee('Defect Rate (%)');
+
+    $dashboardSpc = $dashboardResponse->viewData('spcData');
+    expect($dashboardSpc['points'])->toHaveCount(20);
+    expect($dashboardSpc['points'][0]['id'])->toBe($created[2]->id);
+    expect($dashboardSpc['points'][0]['period_label'])->toBe('Jan 2026 (M3)');
+    expect($dashboardSpc['points'][19]['id'])->toBe($created[21]->id);
+
+    $analyticsResponse = $this->actingAs($this->admin)->get(route('admin.analytics.index'));
+    $analyticsResponse->assertOk()
+        ->assertSee("label: 'P'", false)
+        ->assertSee("stepped: 'middle'", false)
+        ->assertSee('P:')
+        ->assertSee('CL:')
+        ->assertSee('UCL:')
+        ->assertSee('LCL:')
+        ->assertDontSee('Defect Rate (%)');
+
+    $analyticsSpc = $analyticsResponse->viewData('spc');
+    expect($analyticsSpc['points'])->toHaveCount(22);
+    expect($analyticsSpc['points'][0]['period_label'])->toBe('Jan 2026 (M1)');
+});

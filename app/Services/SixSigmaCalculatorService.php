@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\IshikawaCategory;
+use App\Models\QualityInspection;
 use Illuminate\Support\Collection;
 
 class SixSigmaCalculatorService
@@ -181,9 +182,34 @@ class SixSigmaCalculatorService
     }
 
     /**
-     * Compute Statistical Process Control (p-Chart) for defect proportion over chronological batches.
+     * Compute Statistical Process Control (p-Chart) with variable control limits per sample size n_i.
      *
-     * @return array{ucl: float, cl: float, lcl: float, points: array}
+     * @return array{
+     *     ucl: float,
+     *     cl: float,
+     *     lcl: float,
+     *     p_min: float,
+     *     p_max: float,
+     *     ucl_min: float,
+     *     ucl_max: float,
+     *     lcl_min: float,
+     *     lcl_max: float,
+     *     has_variable_limits: bool,
+     *     points: array<int, array{
+     *         id: mixed,
+     *         label: string,
+     *         period_label: string,
+     *         batch_number: string,
+     *         date: string,
+     *         sample_size: int,
+     *         defective_qty: int,
+     *         p: float,
+     *         cl: float,
+     *         ucl: float,
+     *         lcl: float,
+     *         out_of_control: bool
+     *     }>
+     * }
      */
     public function calculateSpcControlChart(Collection $inspections): array
     {
@@ -192,6 +218,13 @@ class SixSigmaCalculatorService
                 'ucl' => 0.0,
                 'cl' => 0.0,
                 'lcl' => 0.0,
+                'p_min' => 0.0,
+                'p_max' => 0.0,
+                'ucl_min' => 0.0,
+                'ucl_max' => 0.0,
+                'lcl_min' => 0.0,
+                'lcl_max' => 0.0,
+                'has_variable_limits' => false,
                 'points' => [],
             ];
         }
@@ -200,38 +233,57 @@ class SixSigmaCalculatorService
         $totalDefectiveUnits = $inspections->sum('defective_units_qty');
         $k = $inspections->count();
 
-        // Average fraction nonconforming (p_bar)
+        // Average fraction nonconforming (p_bar / Center Line)
         $pBar = $totalInspected > 0 ? ($totalDefectiveUnits / $totalInspected) : 0.0;
         $nBar = $k > 0 ? ($totalInspected / $k) : 1.0;
+        $avgSigmaP = ($nBar > 0 && $pBar > 0) ? sqrt(($pBar * (1.0 - $pBar)) / $nBar) : 0.0;
 
-        $sigmaP = ($nBar > 0 && $pBar > 0) ? sqrt(($pBar * (1.0 - $pBar)) / $nBar) : 0.0;
+        $ucl = round(min(1.0, $pBar + (3.0 * $avgSigmaP)), 6);
+        $cl = round($pBar, 6);
+        $lcl = round(max(0.0, $pBar - (3.0 * $avgSigmaP)), 6);
 
-        $ucl = round(min(1.0, $pBar + (3.0 * $sigmaP)), 4);
-        $cl = round($pBar, 4);
-        $lcl = round(max(0.0, $pBar - (3.0 * $sigmaP)), 4);
+        $pointsCollection = $inspections->map(function ($inspection) use ($pBar, $cl) {
+            $sampleSize = max(1, (int) $inspection->sample_size_inspected);
+            $defectiveQty = max(0, (int) $inspection->defective_units_qty);
+            $p = round($defectiveQty / $sampleSize, 6);
 
-        $points = $inspections->map(function ($inspection) use ($ucl, $lcl) {
-            $sampleSize = max(1, $inspection->sample_size_inspected);
-            $p = round($inspection->defective_units_qty / $sampleSize, 4);
-            $isOutOfControl = $p > $ucl || $p < $lcl;
+            $sigmaP = $pBar > 0 ? sqrt(($pBar * (1.0 - $pBar)) / $sampleSize) : 0.0;
+            $pointUcl = round(min(1.0, $pBar + (3.0 * $sigmaP)), 6);
+            $pointLcl = round(max(0.0, $pBar - (3.0 * $sigmaP)), 6);
+            $isOutOfControl = $p > $pointUcl || $p < $pointLcl;
+
+            $periodLabel = $inspection instanceof QualityInspection
+                ? $inspection->period_short_label
+                : ($inspection->period_label ?? ($inspection->inspection_number ?? '-'));
 
             return [
                 'id' => $inspection->id,
                 'label' => $inspection->inspection_number,
+                'period_label' => $periodLabel,
                 'batch_number' => $inspection->productionBatch?->batch_number ?? '-',
                 'date' => $inspection->inspection_time?->format('d/m H:i') ?? '-',
                 'sample_size' => $sampleSize,
-                'defective_qty' => $inspection->defective_units_qty,
+                'defective_qty' => $defectiveQty,
                 'p' => $p,
+                'cl' => $cl,
+                'ucl' => $pointUcl,
+                'lcl' => $pointLcl,
                 'out_of_control' => $isOutOfControl,
             ];
-        })->values()->toArray();
+        })->values();
 
         return [
             'ucl' => $ucl,
             'cl' => $cl,
             'lcl' => $lcl,
-            'points' => $points,
+            'p_min' => (float) ($pointsCollection->min('p') ?? 0.0),
+            'p_max' => (float) ($pointsCollection->max('p') ?? 0.0),
+            'ucl_min' => (float) ($pointsCollection->min('ucl') ?? 0.0),
+            'ucl_max' => (float) ($pointsCollection->max('ucl') ?? 0.0),
+            'lcl_min' => (float) ($pointsCollection->min('lcl') ?? 0.0),
+            'lcl_max' => (float) ($pointsCollection->max('lcl') ?? 0.0),
+            'has_variable_limits' => $pointsCollection->pluck('sample_size')->unique()->count() > 1,
+            'points' => $pointsCollection->toArray(),
         ];
     }
 
