@@ -159,7 +159,7 @@ class SixSigmaCalculatorService
 
         foreach ($grouped as $item) {
             $count = $item['count'];
-            $percentage = $totalDefects > 0 ? round(($count / $totalDefects) * 100, 1) : 0;
+            $percentage = $totalDefects > 0 ? round(($count / $totalDefects) * 100, 2) : 0;
             $cumulative += $percentage;
             $isVitalFew = $cumulative <= 80.0 || (count($items) === 0 && $totalDefects > 0);
 
@@ -169,7 +169,7 @@ class SixSigmaCalculatorService
 
             $items[] = array_merge($item, [
                 'percentage' => $percentage,
-                'cumulative_percentage' => min(100.0, round($cumulative, 1)),
+                'cumulative_percentage' => min(100.0, round($cumulative, 2)),
                 'is_vital_few' => $isVitalFew,
             ]);
         }
@@ -211,6 +211,8 @@ class SixSigmaCalculatorService
      *     }>
      * }
      */
+    
+    /** 
     public function calculateSpcControlChart(Collection $inspections): array
     {
         if ($inspections->isEmpty()) {
@@ -286,6 +288,90 @@ class SixSigmaCalculatorService
             'points' => $pointsCollection->toArray(),
         ];
     }
+    */
+
+public function calculateSpcControlChart(Collection $inspections, ?float $fixedCl = 0.0042): array
+{
+    $fixedPBar = $fixedCl !== null ? max(0.0, min(1.0, $fixedCl)) : null;
+
+    if ($inspections->isEmpty()) {
+        return [
+            'ucl' => 0.0,
+            'cl' => $fixedPBar !== null ? round($fixedPBar, 6) : 0.0,
+            'lcl' => 0.0,
+            'p_min' => 0.0,
+            'p_max' => 0.0,
+            'ucl_min' => 0.0,
+            'ucl_max' => 0.0,
+            'lcl_min' => 0.0,
+            'lcl_max' => 0.0,
+            'has_variable_limits' => false,
+            'points' => [],
+        ];
+    }
+
+    $totalInspected = $inspections->sum('sample_size_inspected');
+    $totalDefectiveUnits = $inspections->sum('defective_units_qty');
+    $k = $inspections->count();
+
+    // Average fraction nonconforming (p_bar / Center Line)
+    // Tetap menggunakan 0.0042 (0,42%) meskipun data difilter per minggu
+    $pBar = $fixedPBar ?? ($totalInspected > 0 ? ($totalDefectiveUnits / $totalInspected) : 0.0);
+    $nBar = $k > 0 ? ($totalInspected / $k) : 1.0;
+    $avgSigmaP = ($nBar > 0 && $pBar > 0 && $pBar < 1.0)
+        ? sqrt(($pBar * (1.0 - $pBar)) / $nBar)
+        : 0.0;
+
+    $ucl = round(min(1.0, $pBar + (3.0 * $avgSigmaP)), 6);
+    $cl = round($pBar, 6);
+    $lcl = round(max(0.0, $pBar - (3.0 * $avgSigmaP)), 6);
+
+    $pointsCollection = $inspections->map(function ($inspection) use ($pBar, $cl) {
+        $sampleSize = max(1, (int) $inspection->sample_size_inspected);
+        $defectiveQty = max(0, (int) $inspection->defective_units_qty);
+        $p = round($defectiveQty / $sampleSize, 6);
+
+        $sigmaP = ($pBar > 0 && $pBar < 1.0)
+            ? sqrt(($pBar * (1.0 - $pBar)) / $sampleSize)
+            : 0.0;
+        $pointUcl = round(min(1.0, $pBar + (3.0 * $sigmaP)), 6);
+        $pointLcl = round(max(0.0, $pBar - (3.0 * $sigmaP)), 6);
+        $isOutOfControl = $p > $pointUcl || $p < $pointLcl;
+
+        $periodLabel = $inspection instanceof QualityInspection
+            ? $inspection->period_short_label
+            : ($inspection->period_label ?? ($inspection->inspection_number ?? '-'));
+
+        return [
+            'id' => $inspection->id,
+            'label' => $inspection->inspection_number,
+            'period_label' => $periodLabel,
+            'batch_number' => $inspection->productionBatch?->batch_number ?? '-',
+            'date' => $inspection->inspection_time?->format('d/m H:i') ?? '-',
+            'sample_size' => $sampleSize,
+            'defective_qty' => $defectiveQty,
+            'p' => $p,
+            'cl' => $cl,
+            'ucl' => $pointUcl,
+            'lcl' => $pointLcl,
+            'out_of_control' => $isOutOfControl,
+        ];
+    })->values();
+
+    return [
+        'ucl' => $ucl,
+        'cl' => $cl,
+        'lcl' => $lcl,
+        'p_min' => (float) ($pointsCollection->min('p') ?? 0.0),
+        'p_max' => (float) ($pointsCollection->max('p') ?? 0.0),
+        'ucl_min' => (float) ($pointsCollection->min('ucl') ?? 0.0),
+        'ucl_max' => (float) ($pointsCollection->max('ucl') ?? 0.0),
+        'lcl_min' => (float) ($pointsCollection->min('lcl') ?? 0.0),
+        'lcl_max' => (float) ($pointsCollection->max('lcl') ?? 0.0),
+        'has_variable_limits' => $pointsCollection->pluck('sample_size')->unique()->count() > 1,
+        'points' => $pointsCollection->toArray(),
+    ];
+}
 
     /**
      * Compute Ishikawa (Fishbone 5M+1E) defect frequencies.
