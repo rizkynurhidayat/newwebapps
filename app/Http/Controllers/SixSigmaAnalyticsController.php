@@ -65,7 +65,11 @@ class SixSigmaAnalyticsController extends Controller
         $totalDefects = $defects->sum('defect_qty');
         $avgYield = $totalInspected > 0 ? round(($totalPassed / $totalInspected) * 100, 2) : 0.0;
         $avgSigma = $inspections->isNotEmpty() ? round($inspections->avg('sigma_level'), 2) : 0.0;
-        $avgDpmo = $inspections->isNotEmpty() ? round($inspections->avg('dpmo'), 0) : 0;
+        // $avgDpmo = $inspections->isNotEmpty() ? round($inspections->avg('dpmo'), 0) : 0;
+        
+        $dpu = $totalDefects / $totalInspected;
+        $dpo = $totalDefects / ($totalInspected * 5); 
+        $avgDpmo = $inspections->isNotEmpty() ? round($dpo * 1000000, 0) : 0;
 
         // 5. Automated Conclusion (Sigma, Dominant Defect, SPC Control Status per Flowchart Step 9)
         $conclusion = $this->sixSigmaCalculator->generateConclusion($avgSigma, $pareto, $spc);

@@ -290,7 +290,7 @@ class SixSigmaCalculatorService
     }
     */
 
-public function calculateSpcControlChart(Collection $inspections, ?float $fixedCl = 0.0042): array
+public function calculateSpcControlChart(Collection $inspections, ?float $fixedCl = 0.004206): array
 {
     $fixedPBar = $fixedCl !== null ? max(0.0, min(1.0, $fixedCl)) : null;
 
